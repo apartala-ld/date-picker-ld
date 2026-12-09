@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Date picker N – date of birth</title>
+<meta name="claude:search" content="Clickable mobile prototype of one LawDepot-style questionnaire page (date of birth) with date picker version N – full screen, for a preference test task.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+html,:root{color-scheme:light}
+:root{
+  --sel:#066669;      /* v4 calendar selected */
+  --tint:#e0f2f1;     /* v4 calendar hover / range */
+  --dis:#a3a3a3;      /* v4 calendar disabled */
+  --txt:#333333;
+  --lab:#535353;
+  --line:#e9e9e9;
+  --cta:#64ad7d; --cta-h:#4f9a69;
+  --err:#c62828;
+  --focus:0 0 0 2px #fff,0 0 0 4px #066669;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Open Sans",system-ui,sans-serif;background:#eef0f3;color:#1f2330;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== Prototype controls (outside the phone) ===== */
+.ctrl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #d9dce3;padding:10px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ctrl-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:center}
+.seg{display:inline-flex;border:1px solid #d9dce3;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid #d9dce3;background:#fff;padding:7px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:#1f2330;color:#fff}
+.grp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#5b6170}
+.sbtn{border:1px solid #d9dce3;background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+.stage{display:flex;justify-content:center;padding:20px 12px 40px}
+.dw{transform-origin:top center;width:414px}
+
+/* ===== Phone ===== */
+.phone{width:414px;height:868px;border:12px solid #1c1c1e;border-radius:48px;background:#fff;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(20,25,40,.25)}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:15px;font-weight:600;color:#000;background:#fff;z-index:30;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.sb .notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:120px;height:30px;background:#1c1c1e;border-radius:20px}
+.scroll{position:absolute;top:44px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden}
+.layer{position:absolute;top:44px;left:0;right:0;bottom:0;pointer-events:none;z-index:20}
+.layer > *{pointer-events:auto}
+
+/* ===== LawDepot questionnaire (from live mobile) ===== */
+.q{color:#333;background:#fff;min-height:100%}
+.q-top{display:flex;align-items:stretch;height:56px;border-bottom:1px solid #ddd;background:#fff}
+.q-logo{flex:1;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.q-wm{display:flex;align-items:center;gap:6px;font-size:21px;line-height:1;color:#333;font-weight:400}
+.q-wm b{font-weight:700;margin-right:-6px}.q-wm sup{font-size:8px;margin-left:-4px}
+.q-mark{width:18px;height:11px;background:#b5121b;transform:skewX(-25deg);border-radius:1px;margin-right:2px}
+.q-tag{font-size:10px;color:#555;margin-top:4px;white-space:nowrap}
+.q-hb{border-left:1px solid #ddd;width:52px;display:grid;place-items:center;color:#888;font-size:16px;flex:none}
+.q-hb.q-help{width:56px}
+.q-band{background:#454857;padding:22px 16px 30px}
+.q-doc{margin:0;color:#fff;font-size:20px;text-transform:uppercase;letter-spacing:.2px}
+.q-sec{margin:12px 0 18px;color:#c4c7cf;font-size:17px}
+.q-prog{height:18px;background:#3a3c48;border-radius:3px;overflow:hidden}
+.q-prog span{display:block;height:100%;background:#c5dde3;border-radius:3px}
+.q-main{padding:34px 16px 48px}
+.q-h{font-size:22px;font-weight:600;margin:0 0 26px}
+.q-q{font-size:19px;margin:0 0 22px;line-height:1.35}
+.q-card{border:1px solid #d6d6d6}
+.q-card-h{background:#f8f8f8;padding:20px 22px;font-size:17px}
+.q-card-b{padding:34px 22px 28px;display:grid;gap:34px}
+.q-card-f{background:#f8f8f8;border-top:1px solid #d6d6d6;padding:16px 20px;color:#7cb08c;font-size:20px}
+.tf input{width:92%;border:0;border-bottom:1px solid #333;font-size:19px;padding:6px 0;outline:none;background:transparent;border-radius:0}
+.tf input::placeholder{color:#9a9a9a}
+.tf small{display:block;font-style:italic;color:#777;font-size:15px;margin-top:10px}
+.q-fields{display:grid;gap:30px}
+.lf-lab{font-size:15px;font-weight:600;color:#8fa9a6;margin-bottom:6px}
+.lf-row{display:flex;align-items:center;gap:24px}
+.lf-box{width:236px;height:54px;background:#ebebeb;border:0;border-bottom:2px solid #8fb2ac;font-size:19px;color:#333;cursor:pointer;text-align:center;border-radius:0;padding:0}
+.lf-box.empty{color:#8a8a8a}
+.lf-ic{width:44px;height:44px;border:0;background:transparent;color:#9aa0a0;cursor:pointer;display:grid;place-items:center;padding:0}
+.lf.flash .lf-box{animation:flash 1.2s ease}
+@keyframes flash{0%{background:#cfe8e8}100%{background:#ebebeb}}
+.dalf{position:relative;width:320px;max-width:100%}
+.dalf-hit{display:block;position:relative;width:calc(100% - 48px);height:68px;margin-bottom:4px;padding:0;border:0;border-bottom:1px solid #454857;background:none;text-align:left;cursor:pointer;border-radius:0}
+.dalf-lab{position:absolute;left:0;top:36px;font-size:16px;font-weight:600;line-height:24px;color:#535353;transition:top .15s ease}
+.dalf.filled .dalf-lab{top:0}
+.dalf-val{position:absolute;left:0;bottom:8px;font-size:18px;line-height:24px;color:#333}
+.dalf-ic{position:absolute;right:0;top:24px;width:44px;height:44px;border-radius:22px;border:0;background:none;color:#535353;display:grid;place-items:center;cursor:pointer;padding:0}
+.dalf-hint{font-size:16px;font-style:italic;line-height:24px;color:#535353;margin-top:4px}
+.livef-hit{display:block;width:226px;height:40px;padding:0 0 6px;border:0;border-bottom:2px solid #8fb2ac;background:none;text-align:left;cursor:pointer;border-radius:0;font-size:19px;color:#333}
+.livef-val{display:block;line-height:26px;padding-top:6px}
+.dalf.flash .dalf-hit,.livef.flash .livef-hit{animation:flash2 1.2s ease}
+@keyframes flash2{0%{background:#cfe8e8}100%{background:transparent}}
+.q-act{display:flex;gap:20px;margin-top:60px}
+.q-back{width:120px;height:62px;border:0;border-radius:4px;background:#d3d3d3;color:#555;font-size:19px;box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.q-back[disabled]{opacity:.6;cursor:default}
+.q-next{flex:1;height:62px;border:0;border-radius:4px;background:#75ae82;color:#fff;font-size:18px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#333;color:#fff;font-size:14px;padding:10px 16px;border-radius:6px;white-space:nowrap}
+
+/* ===== C: live iOS-style popover ===== */
+.ios-catch{position:absolute;inset:0}
+.ios-pop{position:absolute;left:12px;width:344px;background:rgba(255,255,255,.98);border-radius:26px;box-shadow:0 10px 40px rgba(0,0,0,.2);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding:14px 12px;color:#000}
+.ios-tail{position:absolute;width:20px;height:20px;background:#fff;transform:rotate(45deg);left:140px}
+.ios-pop.above .ios-tail{bottom:-8px;box-shadow:4px 4px 8px rgba(0,0,0,.06)}
+.ios-pop.below .ios-tail{top:-8px}
+.ios-head{display:flex;align-items:center;padding:2px 4px 10px 8px}
+.ios-my{border:0;background:none;font-weight:600;font-size:18px;display:flex;gap:6px;align-items:center;cursor:pointer;padding:6px 2px;color:#000}
+.ios-my svg{color:#007aff;transition:transform .15s}
+.ios-my[aria-expanded="true"] svg{transform:rotate(90deg)}
+.ios-my[aria-expanded="true"]{color:#007aff}
+.grow{flex:1}
+.ios-arr{width:40px;height:40px;border:0;background:none;cursor:pointer;color:#000;display:grid;place-items:center;padding:0}
+.ios-wk{display:grid;grid-template-columns:repeat(7,1fr);font-size:13px;font-weight:600;color:#8e8e93;text-align:center;padding:0 0 6px}
+.ios-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.ios-d{height:46px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0;color:#000}
+.ios-d i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.ios-d.today i{color:#007aff;background:#e3eefd;font-weight:600}
+.ios-d.sel i{background:#000;color:#fff;font-weight:600}
+.ios-blank{height:46px}
+.ios-foot{display:flex;align-items:center;padding:12px 4px 2px}
+.ios-reset{border:0;background:#fff;border-radius:24px;padding:10px 18px;font-size:17px;box-shadow:0 1px 8px rgba(0,0,0,.14);cursor:pointer;color:#000}
+.ios-ok{width:54px;height:54px;border-radius:50%;border:0;background:#3a82f7;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.ios-wheel{display:grid;grid-template-columns:1.5fr 1fr;height:282px;position:relative}
+.ios-wheel::before{content:"";position:absolute;left:4px;right:4px;top:119px;height:44px;border-radius:8px;background:rgba(118,118,128,.12);pointer-events:none}
+.ios-col{overflow-y:auto;scroll-snap-type:y mandatory;padding:119px 0;scrollbar-width:none}
+.ios-col::-webkit-scrollbar{display:none}
+.ios-it{height:44px;display:flex;align-items:center;justify-content:center;font-size:21px;color:#9a9aa0;scroll-snap-align:start;border:0;background:none;width:100%;cursor:pointer;padding:0}
+.ios-it.on{color:#000}
+
+/* ===== N and F: DAL V4 picker ===== */
+.ov{position:absolute;inset:0}
+.scrim{position:absolute;inset:0;background:rgba(51,51,51,.48);animation:fade .2s}
+.fs{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;animation:up .22s ease-out}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 40px);background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .22s ease-out;box-shadow:0 1px 30px rgba(49,68,91,.08)}
+.sheet.dragging{transition:none}.sheet.snap{transition:transform .18s ease-out}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.fs,.sheet,.scrim,.grid1{animation:none!important}.dal-lab{transition:none}}
+.drag{padding:8px 0 2px;cursor:grab;touch-action:none;flex:none}
+.handle{width:32px;height:4px;border-radius:2px;background:#a3a3a3;margin:0 auto}
+.top{display:flex;align-items:center;padding:4px;flex:none}
+.top h2{flex:1;margin:0;font-size:16px;font-weight:600;color:var(--txt)}
+.fs .top h2{padding-left:4px}
+.sheet .top h2{text-align:center}
+.xbtn{width:48px;height:48px;border:0;border-radius:24px;background:none;display:grid;place-items:center;color:var(--lab);cursor:pointer;padding:0}
+.xbtn:hover{background:var(--line)}
+
+/* header with DAL V4 text input field (Size XL = 320 px) */
+.hd{padding:0 20px 14px;border-bottom:1px solid var(--line);flex:none}
+.hd-cap{margin:0 0 -4px;font-size:14px;line-height:20px;color:var(--lab)}
+.hd.rng .hd-row{display:flex}
+.hd.rng .dal{flex:1;min-width:0}
+.dal{position:relative;width:320px;max-width:100%}
+.dal-box{position:relative;padding-top:28px}
+.dal-lab{position:absolute;left:0;top:0;font-size:16px;font-weight:600;line-height:24px;color:#535353;transform:translateY(36px);transition:transform .15s ease,color .15s ease;pointer-events:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dal.up .dal-lab{transform:none}
+.dal.active .dal-lab{color:var(--sel)}
+.dal.err .dal-lab{color:var(--err)}
+.dal-in{display:block;width:100%;border:0;border-bottom:1px solid #454857;outline:none;background:transparent;font:400 18px/24px "Open Sans",sans-serif;color:var(--txt);padding:8px 0;border-radius:0}
+.dal-in:focus-visible{box-shadow:none}
+.dal-hint{font-size:16px;font-style:italic;line-height:24px;color:#535353;margin-top:4px}
+.dal.err .dal-hint{color:var(--err)}
+/* selected / typed date: large type (like the earlier full-screen header) */
+.dal.big .dal-box{padding-top:20px}
+.dal.big .dal-lab{font-size:14px;font-weight:400;line-height:20px;transform:none;transition:none}
+.dal.big.active .dal-lab{color:var(--sel);font-weight:600}
+.dal.big .dal-in{font-size:28px;line-height:36px;font-weight:600;padding:2px 0 4px;border-bottom-color:transparent}
+.dal:not(.focus):not(.err) .dal-hint{display:none}
+.hd.rng .dal.big .dal-in{font-size:20px;line-height:30px}
+.hd.rng .dal.big.active .dal-in{border-bottom:2px solid var(--sel);padding-bottom:3px}
+.hd.rng .hd-arr{padding-top:34px;color:var(--lab);flex:none}
+.hd.rng .hd-row{align-items:flex-start;gap:8px}
+.hd.rng .dal.big .dal-box{padding-top:28px}
+.hd.rng .dal.big .dal-lab{top:4px}
+.hd.rng .dal.big .dal-in{padding:3px 0 5px}
+
+/* body */
+.body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.step{margin:12px 20px 4px;font-size:14px;color:var(--lab);flex:none}
+.step b{color:var(--txt);font-weight:600}
+.nav{display:flex;align-items:center;gap:8px;padding:10px 12px 4px 16px;flex:none}
+.chip{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 6px 0 10px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer;color:var(--txt)}
+.chip[aria-expanded="true"]{border-color:var(--sel);background:var(--tint)}
+.arr{width:48px;height:48px;border:0;border-radius:24px;background:none;display:grid;place-items:center;cursor:pointer;color:var(--txt);padding:0}
+.arr:hover{background:var(--line)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);padding:0 12px;flex:none;border-bottom:1px solid transparent}
+.wk.scroll-on{border-bottom-color:var(--line)}
+.wk span{text-align:center;font-size:13px;font-weight:600;color:var(--lab);padding:10px 0 6px}
+.mlist{flex:1;min-height:0;overflow-y:auto;position:relative;overscroll-behavior:contain;padding-bottom:12px}
+.mon-h{margin:0;padding:18px 24px 6px;font-size:14px;font-weight:600;color:var(--txt)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 12px}
+.grid1{animation:none}
+.grid1.slide-next{animation:sn .18s ease-out}.grid1.slide-prev{animation:sp .18s ease-out}
+@keyframes sn{from{transform:translateX(28px);opacity:.3}}@keyframes sp{from{transform:translateX(-28px);opacity:.3}}
+/* day: 48 px cell, 40 px selection and range band (M3) */
+.day{height:48px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--txt)}
+.day i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;position:relative}
+.day:hover i{background:var(--tint)}
+.day.today i::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sel)}
+.day.smark i{background:var(--tint);font-weight:600}
+.day.band{background:linear-gradient(var(--tint),var(--tint)) center/100% 40px no-repeat}
+.day.band-s{background:linear-gradient(90deg,transparent 50%,var(--tint) 50%) center/100% 40px no-repeat}
+.day.band-e{background:linear-gradient(90deg,var(--tint) 50%,transparent 50%) center/100% 40px no-repeat}
+.day.sel i,.day.sel:hover i{background:var(--sel);color:#fff;font-weight:600}
+.day.sel.today i::after{background:#fff}
+.day[disabled]{cursor:default}
+.day[disabled] i{color:var(--dis);background:none!important}
+.day:focus-visible{box-shadow:none}.day:focus-visible i{box-shadow:var(--focus)}
+.blank{height:48px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 14px 12px;overflow:auto;align-content:start;overscroll-behavior:contain;flex:1;min-height:0}
+.tile{min-height:52px;border:0;border-radius:4px;background:none;font-size:17px;cursor:pointer;color:var(--txt);position:relative;padding:0}
+.tile:hover{background:var(--tint)}
+.tile.cur::after{content:"";position:absolute;bottom:7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sel)}
+.tile[aria-selected="true"],.tile[aria-selected="true"]:hover{background:var(--sel);color:#fff;font-weight:600}
+.tile[aria-selected="true"].cur::after{background:#fff}
+.tile[disabled]{color:var(--dis);cursor:default;background:none}
+.help{margin:0;padding:8px 20px;font-size:14px;color:var(--lab);line-height:20px;flex:none}
+.foot{display:flex;align-items:center;gap:8px;padding:12px 16px 22px;border-top:1px solid var(--line);flex:none}
+.tbtn{border:0;background:none;text-transform:uppercase;font-size:14px;font-weight:600;padding:10px 12px;border-radius:4px;color:var(--lab);cursor:pointer;min-height:44px}
+.tbtn:hover{background:#eef6f1}
+.cta{border:0;border-radius:4px;background:var(--cta);color:#fff;font-size:18px;line-height:24px;padding:12px 18px;min-height:48px;min-width:96px;text-transform:uppercase;cursor:pointer}
+.cta:hover{background:var(--cta-h)}
+.cta[disabled]{background:#c4dccb;cursor:default}
+
+/* range header: Start → End, guidance under it */
+.hd-help{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--lab)}
+.hidden{display:none!important}
+
+/* ---- Modal style 1: Light (white, close on the left) – default styles above ---- */
+
+/* ---- Modal style 2: DAL V4 full-screen modal dialog (grey title bar, close on the right) ---- */
+.t-dal .top{background:#f2f2f2;min-height:48px;padding:4px 4px 4px 12px;gap:8px}   /* v4-comp-colour-container-dialog-title, padding 4/4/12 */
+.t-dal .top h2{font-size:18px;line-height:24px;font-weight:600;color:#333;padding:0}   /* H4 semibold */
+.t-dal .xbtn{width:40px;height:40px;border-radius:9999px;color:#535353}
+.t-dal .hd{padding:4px 12px 14px}                                                     /* v4-comp-padding-dialog-content 12 */
+.t-dal .nav{padding-left:12px}
+.t-dal .foot{padding:12px;gap:12px}                                                     /* button group padding/gap 12 */
+.cta-sm{border:1px solid var(--cta);border-radius:4px;background:var(--cta);color:#fff;font-size:16px;line-height:24px;padding:8px 16px;text-transform:uppercase;cursor:pointer;box-shadow:1px 1px 1px rgba(49,68,91,.08)}
+.cta-sm.ghost{background:#fff;color:var(--cta)}
+.cta-sm:hover{background:var(--cta-h);border-color:var(--cta-h)}.cta-sm.ghost:hover{background:#eef6f1;color:var(--cta-h)}
+
+/* ---- Modal style 3: M3 full-screen (teal-tinted surface, close left, Save top right) ---- */
+.t-m3 .fs{background:#f1fafa}                                                           /* Teal50 */
+.t-m3 .top{min-height:56px}
+.t-m3 .top h2{font-size:16px}
+.t-m3 .m3-save,.t-m3 .m3-txt{border:0;background:none;font-size:16px;font-weight:600;color:#333;padding:10px 14px;border-radius:20px;cursor:pointer;min-height:44px}
+.t-m3 .m3-save:hover,.t-m3 .m3-txt:hover{background:rgba(51,51,51,.08)}
+.t-m3 .dal-in{background:transparent}
+.t-m3 .dal.big .dal-in{font-size:22px;line-height:28px}                                 /* H4 semibold 22/28 */
+.t-m3 .chip{background:transparent}
+.t-m3 .day.today i{box-shadow:inset 0 0 0 1px #008486;color:#008486}
+.t-m3 .day.today i::after{display:none}
+.t-m3 .day.sel i,.t-m3 .day.sel:hover i{background:#008486;color:#fff;box-shadow:none}  /* Bright Teal */
+.t-m3 .day:hover i{background:rgba(0,132,134,.12)}                                      /* Focus Teal */
+.t-m3 .day.band{background:linear-gradient(#d3ebeb,#d3ebeb) center/100% 40px no-repeat}
+.t-m3 .day.band-s{background:linear-gradient(90deg,transparent 50%,#d3ebeb 50%) center/100% 40px no-repeat}
+.t-m3 .day.band-e{background:linear-gradient(90deg,#d3ebeb 50%,transparent 50%) center/100% 40px no-repeat}
+.t-m3 .tile[aria-selected="true"]{background:#008486}
+.t-m3 .foot{border-top-color:#dcefef}
+
+/* F: DAL V4 bottom sheet header (show only, no typing) */
+.t-sheet .top h2{font-size:16px;font-weight:600}
+.t-sheet .xbtn{width:40px;height:40px}
+.t-sheet .foot{padding:16px;gap:8px}
+.cta.ghost{background:#fff;color:var(--cta);border:1px solid var(--cta)}
+.cta.ghost:hover{background:#eef6f1}
+.sh-hd{padding:4px 20px 14px}
+.sh-lab{display:block;margin:0;font-size:14px;line-height:20px;color:var(--lab)}
+.sh-val{display:block;margin:2px 0 0;font-size:28px;line-height:36px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden}
+.sh-val.none{color:#8a8a8a;font-weight:400;font-size:24px}
+.hd.rng .sh-val{font-size:20px;line-height:30px;padding-bottom:3px;border-bottom:2px solid transparent}
+.hd.rng .sh-val.none{font-size:18px}
+.sh-col{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;cursor:pointer}
+.sh-col.on .sh-lab{color:var(--sel);font-weight:600}
+.sh-col.on .sh-val{border-bottom-color:var(--sel)}
+.t-sheet .hd.rng .hd-arr{padding-top:24px}
+
+/* N: Save and Clear hidden while the keyboard is open */
+.ov.typing .foot{display:none}
+
+/* ---- F: simplified inline – DAL V4 text field + docked calendar (first prototype, option C) ---- */
+.ff{position:relative;width:320px;max-width:100%}
+.ff-row{display:flex;align-items:flex-end;gap:8px}
+.ff-box{flex:1;min-width:0;position:relative;padding-top:28px}
+.ff-lab{position:absolute;left:0;top:0;font-size:16px;font-weight:600;line-height:24px;color:#535353;transform:translateY(36px);transition:transform .15s ease,color .15s ease;pointer-events:none;white-space:nowrap}
+.ff.up .ff-lab{transform:none}
+.ff.active .ff-lab{color:var(--sel)}
+.ff.err .ff-lab{color:var(--err)}
+.ff-in{display:block;width:100%;border:0;border-bottom:1px solid #454857;outline:none;background:transparent;font:400 18px/24px "Open Sans",sans-serif;color:var(--txt);padding:8px 0;border-radius:0}
+.ff-in:focus-visible{box-shadow:none}
+.ff-ic{flex:none;width:44px;height:44px;border:0;border-radius:22px;background:none;color:#535353;display:grid;place-items:center;cursor:pointer;padding:0;margin-bottom:-2px}
+.ff-ic:hover{background:var(--line)}
+.ff-hint{font-size:16px;font-style:italic;line-height:24px;color:#535353;margin-top:4px}
+.ff:not(.active):not(.err) .ff-hint{display:none}
+.ff.err .ff-hint{color:var(--err)}
+.ff.flash .ff-in{animation:flash2 1.2s ease}
+.fpop{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:312px;background:#fff;border:1px solid #e9e9e9;box-shadow:0 4px 20px rgba(49,68,91,.18);font-size:16px;color:var(--txt)}
+.fpop-bar{display:flex;background:#008486}
+.fpop-dd{flex:1;display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;color:#fff;font-size:14px;padding:8px 10px;cursor:pointer;min-height:36px}
+.fpop-dd + .fpop-dd{border-left:1px solid rgba(255,255,255,.35)}
+.fpop-dd[aria-expanded="true"]{background:#066669}
+.fpop-nav{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+.fpop-nav span{font-size:15px}
+.fpop-arr{width:32px;height:32px;border:0;border-radius:16px;background:none;display:grid;place-items:center;cursor:pointer;color:#333;padding:0}
+.fpop-arr:hover{background:var(--line)}
+.fpop-wk,.fpop-grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px}
+.fpop-wk span{text-align:center;font-size:13px;font-weight:600;color:#535353;padding:6px 0}
+.fd{height:36px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--txt)}
+.fd i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;position:relative}
+.fd:hover i{background:var(--tint)}
+.fd.today i::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#008486}
+.fd.smark i{background:#c9e4e4;font-weight:600}
+.fd.band{background:linear-gradient(var(--tint),var(--tint)) center/100% 32px no-repeat}
+.fd.band-s{background:linear-gradient(90deg,transparent 50%,var(--tint) 50%) center/100% 32px no-repeat}
+.fd.band-e{background:linear-gradient(90deg,var(--tint) 50%,transparent 50%) center/100% 32px no-repeat}
+.fd.sel i,.fd.sel:hover i{background:var(--sel);color:#fff;font-weight:600}
+.fd.sel.today i::after{background:#fff}
+.fd[disabled]{cursor:default}.fd[disabled] i{color:var(--dis);background:none!important}
+.fblank{height:36px}
+.fpop-list{max-height:216px;overflow:auto;padding:4px 0;margin:0 8px;border:1px solid #e9e9e9}
+.fpop-li{display:block;width:100%;text-align:left;border:0;background:#fff;padding:10px 12px;font-size:15px;cursor:pointer;color:#333}
+.fpop-li:hover,.fpop-li[aria-selected="true"]{background:var(--tint)}
+.fpop-li[aria-selected="true"]{font-weight:600;color:var(--sel)}
+.fpop-li[disabled]{color:var(--dis);cursor:default;background:#fff}
+.fpop-foot{display:flex;align-items:center;gap:6px;padding:8px}
+.fbtn{border:0;background:transparent;text-transform:uppercase;font-size:14px;padding:8px 10px;border-radius:4px;cursor:pointer;color:#535353;min-height:40px}
+.fbtn.ok{color:#198451;font-weight:600}
+.fbtn:hover{background:#eef6f1}
+
+/* simulated iOS number pad (desktop preview only) */
+.kb{position:absolute;left:0;right:0;bottom:0;z-index:40;background:#d1d3d9;padding:0 6px 30px;transform:translateY(100%);transition:transform .2s ease;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;user-select:none}
+.kb.show{transform:none}
+.kb-bar{display:flex;justify-content:flex-end;align-items:center;height:44px;margin:0 -6px;padding:0 14px;background:#f2f2f4;border-top:1px solid #c7c7cc}
+.kb-bar button{border:0;background:none;color:#007aff;font-weight:600;font-size:17px;cursor:pointer;padding:6px}
+.kb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-top:7px}
+.kb-k{height:47px;border:0;border-radius:6px;background:#fff;box-shadow:0 1px 0 #898a8d;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#000;padding:0}
+.kb-k b{font-size:25px;font-weight:400;line-height:27px}
+.kb-k small{font-size:10px;letter-spacing:2px;font-weight:700;line-height:11px;min-height:11px}
+.kb-k:active{background:#b4b7be}
+.kb-k.ghost{background:transparent;box-shadow:none;cursor:default}
+.kb-k.del{background:transparent;box-shadow:none}
+.phone.kb-open .q-main{padding-bottom:360px}
+/* ===== Small screens: phone fills the screen for testing on a real device ===== */
+.fab{display:none}
+body.small .stage{padding:0}
+body.small .dw{width:100vw;transform:none!important;height:auto!important}
+body.small .phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+body.small .sb{display:none}
+body.small .scroll,body.small .layer{top:0}
+body.small .ctrl{display:none;position:fixed;inset:0;z-index:200;justify-content:flex-start;padding:56px 16px 16px;overflow:auto}
+body.small.ctrl-open .ctrl{display:flex}
+body.small .fab{display:grid;position:fixed;right:6px;bottom:96px;width:36px;height:36px;border-radius:50%;background:#1f2330;color:#fff;border:0;z-index:300;place-items:center;opacity:.7;font-size:18px;padding:0}
+body.small.ctrl-open .fab{top:10px;right:10px;bottom:auto;opacity:1}
+body.small.picker-open:not(.ctrl-open) .fab{display:none}
+.ctrl,.fab{display:none!important}
+</style>
+</head>
+<body>
+<div class="ctrl" id="ctrl" aria-label="Prototype controls">
+  <div class="ctrl-row">
+    <div class="seg" role="group" aria-label="Option" id="optSeg">
+      <button data-opt="c">C · Current</button>
+      <button data-opt="n">N · Full screen</button>
+      <button data-opt="f">F · Inline</button>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <div class="seg" role="group" aria-label="Page" id="pageSeg">
+      <button data-page="0">1 · Past</button>
+      <button data-page="1">2 · Future</button>
+      <button data-page="2">3 · Today</button>
+      <button data-page="3">4 · Fixed range</button>
+      <button data-page="4">5 · Open range</button>
+    </div>
+  </div>
+  <div class="ctrl-row" id="extraRow"></div>
+</div>
+
+<main class="stage" id="stage">
+  <div class="dw" id="dw">
+    <div class="phone" id="phone">
+      <div class="sb"><span>9:41</span><i class="notch"></i><span>5G ▮</span></div>
+      <div class="scroll" id="scroll"></div>
+      <div class="layer" id="layer"></div>
+      <div class="kb" id="kb"></div>
+    </div>
+  </div>
+</main>
+<button class="fab" id="fab" aria-label="Prototype controls">⚙</button>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+/* ---------- Dates ---------- */
+const TODAY = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MON3 = MONTHS.map(m => m.slice(0,3));
+const WD = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const WDI = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const WDL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const pad = n => String(n).padStart(2,'0');
+const dim = (y,m) => new Date(y, m+1, 0).getDate();
+const addYears = (d,n) => new Date(d.getFullYear()+n, d.getMonth(), Math.min(d.getDate(), dim(d.getFullYear()+n, d.getMonth())));
+const same = (a,b) => !!(a && b && a.getTime() === b.getTime());
+const fmt = d => `${MON3[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const fmtFull = d => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const digitsOf = d => fmtNum(d).replace(/\D/g,'');
+const mask = g => g.length > 4 ? `${g.slice(0,2)}/${g.slice(2,4)}/${g.slice(4)}` : g.length > 2 ? `${g.slice(0,2)}/${g.slice(2)}` : g;
+const fmtNum = d => `${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`;
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const later = (a,b) => !a ? b : !b ? a : (a > b ? a : b);
+const sentence = s => s.charAt(0) + s.slice(1).toLowerCase();
+
+function parse(str){
+  const s = str.trim();
+  if (!s) return {empty:true};
+  const lm = s.match(/^([A-Za-z]+)\.?\s*(\d{1,2}),?\s*(\d+)$/);
+  if (lm){
+    const i = MON3.findIndex(m => lm[1].length >= 3 && m.toLowerCase() === lm[1].slice(0,3).toLowerCase());
+    if (i < 0) return {error:'Check the month name.'};
+    return check(i+1, +lm[2], lm[3]);
+  }
+  if (/[^\d\s.\-\/,]/.test(s)) return {error:'Enter the date like this: 03/14/2015.'};
+  const parts = /^\d{8}$/.test(s) ? [s.slice(0,2), s.slice(2,4), s.slice(4)] : s.split(/[\s.\-\/,]+/).filter(Boolean);
+  if (parts.length !== 3) return {error:'Enter month, day and year, like 03/14/2015.'};
+  return check(+parts[0], +parts[1], parts[2]);
+}
+function check(m, d, y){
+  if (y.length !== 4) return {error:'Enter the year with 4 digits.'};
+  const yy = +y;
+  if (m < 1 || m > 12) return {error:'Month must be a number from 1 to 12.'};
+  const n = dim(yy, m-1);
+  if (d < 1 || d > n) return {error:`Enter a real date. ${MONTHS[m-1]} ${yy} has ${n} days.`};
+  return {date:new Date(yy, m-1, d)};
+}
+
+/* ---------- Content ---------- */
+const PAGES_ALL = [
+  {doc:'Child Travel Consent', sec:'Child', title:'Traveling Child', q:'Who is the child traveling?', card:'Child', fields:['dob']},
+  {doc:'Separation Agreement', sec:'Support', title:'Child Support Payments', q:'When will the first support payment be made?', fields:['pay']},
+  {doc:'Bill of Sale', sec:'Signing', title:'Signing Details', q:'When do you sign the bill of sale?', fields:['sign']},
+  {doc:'Employment Contract', sec:'Job', title:'Term of Employment', q:'When does the employment start and end?', fields:['s4','e4'], pick:'Employment dates'},
+  {doc:'Child Travel Consent', sec:'Travel', title:'Travel Dates', q:'When does the child travel?', fields:['s5','e5'], pick:'Travel dates'},
+  {doc:'Residential Lease Agreement', sec:'Term', title:'Lease Term', q:'When does the lease start and end?', fields:['s6','e6'], pick:'Lease dates'}
+];
+const PAGES = [PAGES_ALL[0]];
+const F = {
+  dob:{label:'Date of Birth', guided:true, max:'today'},
+  pay:{label:'Date of First Payment', guided:true},
+  sign:{label:'Signing Date'},
+  s4:{label:'Start Date', pair:'e4', role:'start', term:1},
+  e4:{label:'End Date', pair:'s4', role:'end'},
+  s5:{label:'Start Date', pair:'e5', role:'start', minToday:true},
+  e5:{label:'End Date', pair:'s5', role:'end', minToday:true},
+  s6:{label:'Start Date', pair:'e6', role:'start', term:1},
+  e6:{label:'End Date', pair:'s6', role:'end'}
+};
+
+/* ---------- State ---------- */
+const S = {opt:'n', page:0, range:'one', p5:'start', nav:'scroll', mode:'open', style:'dal', fcal:'sheet', values:{}, P:null};
+const nf = () => S.opt !== 'c';
+function resetValues(){
+  if (typeof FS !== 'undefined'){ FS.dg = {}; FS.err = {}; FS.fresh = {}; }
+  const c = S.opt === 'c', v = S.values;
+  v.dob = c ? TODAY : null;
+  v.pay = c ? TODAY : null;
+  v.sign = TODAY;
+  v.s4 = TODAY; v.e4 = addYears(TODAY, 1);
+  v.s5 = TODAY; v.e5 = (c || S.p5 === 'both') ? TODAY : null;
+  v.s6 = c ? TODAY : null; v.e6 = c ? addYears(TODAY, 1) : null;
+}
+
+/* Date limits – N and F only. C has none (live behaviour). */
+function limits(id, start){
+  if (!nf()) return {};
+  const f = F[id]; let mn = null, mx = null;
+  if (f.max === 'today') mx = TODAY;
+  if (f.minToday) mn = TODAY;
+  if (f.role === 'end') mn = later(mn, start);
+  return {mn, mx};
+}
+function ruleMsg(id, d, start){
+  const {mn, mx} = limits(id, start);
+  if (mx && d > mx) return id === 'dob' ? "Date of birth can't be in the future." : "This date can't be in the future.";
+  if (mn && d < mn){
+    if (F[id].role === 'end' && start && d < start) return "End date can't be before the start date.";
+    return `${F[id].role === 'end' ? 'End' : 'Start'} date can't be in the past.`;
+  }
+  return null;
+}
+
+/* ---------- Icons ---------- */
+const ICON = {
+  search:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#888" d="M19.6 21 13.3 14.7q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5q0-2.725 1.888-4.612T9.5 3q2.725 0 4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3-1.4 1.4ZM9.5 14q1.875 0 3.188-1.312T14 9.5q0-1.875-1.312-3.188T9.5 5Q7.625 5 6.312 6.313T5 9.5q0 1.875 1.313 3.188T9.5 14Z"/></svg>',
+  menu:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#888" d="M3 18v-2h18v2H3Zm0-5v-2h18v2H3Zm0-5V6h18v2H3Z"/></svg>',
+  cal24:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 22q-.825 0-1.413-.588T3 20V6q0-.825.588-1.413T5 4h1V2h2v2h8V2h2v2h1q.825 0 1.413.588T21 6v14q0 .825-.588 1.413T19 22H5Zm0-2h14V10H5v10ZM5 8h14V6H5v2Zm2 4h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 0h2v2h-2v-2Zm-8 4h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 0h2v2h-2v-2Z"/></svg>',
+  cal:'<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 22q-.825 0-1.413-.588T3 20V6q0-.825.588-1.413T5 4h1V2h2v2h8V2h2v2h1q.825 0 1.413.588T21 6v14q0 .825-.588 1.413T19 22H5Zm0-2h14V10H5v10ZM5 8h14V6H5v2Zm2 4h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 0h2v2h-2v-2Zm-8 4h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 0h2v2h-2v-2Z"/></svg>',
+  x:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>',
+  l:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m14 18-6-6 6-6 1.4 1.4-4.6 4.6 4.6 4.6L14 18Z"/></svg>',
+  r:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6l4.6-4.6Z"/></svg>',
+  il:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>',
+  ir:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+  check:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  drop:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 15-5-5h10l-5 5Z"/></svg>',
+  up:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m7 14 5-5 5 5H7Z"/></svg>'
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const layer = () => $('#layer');
+const inLayer = s => layer().querySelector(s);
+function announce(t){ const l = $('#live'); l.textContent = ''; setTimeout(() => l.textContent = t, 30); }
+function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','status'); el.textContent = t; layer().appendChild(el); setTimeout(() => el.remove(), 2200); }
+
+/* ---------- Controls ---------- */
+function renderCtrl(){
+  document.querySelectorAll('#optSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.opt === S.opt));
+  document.querySelectorAll('#pageSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.page === S.page));
+  let x = '';
+  if (nf() && S.page === 4) x += `<span class="grp">Defaults <span class="seg" role="group" aria-label="Page 5 defaults" id="p5Seg"><button data-p5="start" aria-pressed="${S.p5==='start'}">Start today, end empty</button><button data-p5="both" aria-pressed="${S.p5==='both'}">Both today</button></span></span>`;
+  if (S.opt === 'f') x += `<span class="grp">Calendar icon opens <span class="seg" role="group" aria-label="F calendar" id="fcalSeg"><button data-fcal="docked" aria-pressed="${S.fcal==='docked'}">Docked calendar</button><button data-fcal="sheet" aria-pressed="${S.fcal==='sheet'}">Bottom sheet</button></span></span>`;
+  x += `<button class="sbtn" id="resetBtn">Reset answers</button>`;
+  $('#extraRow').innerHTML = x;
+}
+
+/* ---------- Questionnaire page ---------- */
+function fieldHTML(id){
+  if (S.opt === 'f') return fFieldHTML(id);
+  const v = S.values[id], f = F[id];
+  if (nf()){
+    /* DAL V4 "Date picker input field" (Type=Default) – tap opens the mobile picker */
+    return `<div class="lf dalf ${v ? 'filled' : ''}" data-field="${id}">
+      <button type="button" class="dalf-hit" data-act="open" data-f="${id}" aria-label="${sentence(f.label)}: ${v ? fmtFull(v) : 'no date'}. Choose a date">
+        <span class="dalf-lab">${sentence(f.label)}</span><span class="dalf-val">${v ? fmtFull(v) : ''}</span></button>
+      <button type="button" class="dalf-ic" data-act="open" data-f="${id}" tabindex="-1" aria-hidden="true">${ICON.cal24}</button></div>`;
+  }
+  /* C: live field (current site) */
+  return `<div class="lf livef" data-field="${id}"><div class="lf-lab" id="lab-${id}">${f.label}:</div>
+    <div class="lf-row"><button type="button" class="livef-hit" data-act="open" data-f="${id}" aria-labelledby="lab-${id} val-${id}"><span class="livef-val" id="val-${id}">${v ? fmtFull(v) : ''}</span></button>
+    <button type="button" class="lf-ic" data-act="open" data-f="${id}" aria-label="Open calendar: ${f.label}">${ICON.cal}</button></div></div>`;
+
+}
+function pageHTML(){
+  const pg = PAGES[S.page];
+  const fields = pg.card
+    ? `<div class="q-card"><div class="q-card-h">${pg.card}</div><div class="q-card-b">
+        <div class="tf"><input type="text" placeholder="Full Name:" aria-label="Full name" value="Taylor Robin Smith"><small>e.g. Taylor Robin Smith</small></div>
+        <div class="tf"><input type="text" placeholder="Place of Birth:" aria-label="Place of birth" value="Denver, CO"><small>e.g. Miami, Florida (include country if not United States)</small></div>
+        ${pg.fields.map(fieldHTML).join('')}</div><div class="q-card-f">+ Add another child</div></div>`
+    : `<div class="q-fields">${pg.fields.map(fieldHTML).join('')}</div>`;
+  return `<div class="q"><header class="q-top"><div class="q-logo"><div class="q-wm"><i class="q-mark"></i><b>Law</b>Depot<sup>®</sup></div><div class="q-tag">Providing legal solutions for over <b>24 years</b></div></div>
+    <span class="q-hb q-help">Help</span><span class="q-hb">${ICON.search}</span><span class="q-hb">${ICON.menu}</span></header>
+    <div class="q-band"><p class="q-doc">${PAGES[S.page].doc}</p><p class="q-sec">${PAGES[S.page].sec}</p><div class="q-prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${PAGES.length}" aria-valuenow="${S.page+1}"><span style="width:${Math.round((S.page+1)/(PAGES.length+1)*100)}%"></span></div></div>
+    <div class="q-main"><h1 class="q-h" tabindex="-1">${pg.title}</h1><p class="q-q">${pg.q}</p>${fields}
+    <div class="q-act"><button type="button" class="q-back" data-act="back" ${S.page ? '' : 'disabled'}>BACK</button><button type="button" class="q-next" data-act="next">SAVE AND CONTINUE</button></div></div></div>`;
+}
+function renderPage(){ closeAny(false); $('#scroll').innerHTML = pageHTML(); $('#scroll').scrollTop = 0; }
+function updateFields(flashIds = []){
+  PAGES[S.page].fields.forEach(id => {
+    let el = $(`#scroll [data-field="${id}"]`); if (!el) return;
+    el.outerHTML = fieldHTML(id); el = $(`#scroll [data-field="${id}"]`);
+    if (flashIds.includes(id)){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  });
+}
+
+/* ================= C: live iOS-style popover ================= */
+function openC(id){
+  const v = S.values[id] || TODAY;
+  S.P = {kind:'c', id, vy:v.getFullYear(), vm:v.getMonth(), wheel:false};
+  renderC(); position();
+  document.body.classList.add('picker-open');
+}
+function renderC(){
+  const P = S.P, v = S.values[P.id];
+  let body;
+  if (P.wheel){
+    const ys = []; for (let y = 1900; y <= 2100; y++) ys.push(y);
+    body = `<div class="ios-wheel"><div class="ios-col" id="wm">${MONTHS.map((m,i) => `<button type="button" class="ios-it ${i===P.vm?'on':''}" data-act="cwm" data-v="${i}">${m}</button>`).join('')}</div>
+      <div class="ios-col" id="wy">${ys.map(y => `<button type="button" class="ios-it ${y===P.vy?'on':''}" data-act="cwy" data-v="${y}">${y}</button>`).join('')}</div></div>`;
+  } else {
+    const first = new Date(P.vy, P.vm, 1).getDay(), n = dim(P.vy, P.vm);
+    let cells = '';
+    for (let i = 0; i < first; i++) cells += '<span class="ios-blank"></span>';
+    for (let d = 1; d <= n; d++){
+      const dt = new Date(P.vy, P.vm, d);
+      cells += `<button type="button" class="ios-d ${same(dt,TODAY)?'today':''} ${same(dt,v)?'sel':''}" data-act="cday" data-v="${iso(dt)}" aria-label="${WDL[dt.getDay()]}, ${fmt(dt)}" aria-pressed="${same(dt,v)}"><i>${d}</i></button>`;
+    }
+    for (let i = first + n; i < 42; i++) cells += '<span class="ios-blank"></span>';
+    body = `<div class="ios-wk" aria-hidden="true">${WDI.map(w => `<span>${w}</span>`).join('')}</div><div class="ios-grid">${cells}</div>`;
+  }
+  const old = inLayer('.ios-pop'); const cls = old ? old.className : 'ios-pop above'; const top = old ? old.style.top : '';
+  const tail = old ? old.querySelector('.ios-tail').style.left : '';
+  layer().innerHTML = `<div class="ios-catch" data-act="cdone"></div>
+    <div class="${cls}" role="dialog" aria-label="${F[P.id].label}" style="top:${top}">
+      <div class="ios-head"><button type="button" class="ios-my" data-act="cwheel" aria-expanded="${P.wheel}">${MONTHS[P.vm]} ${P.vy} ${ICON.chev}</button><span class="grow"></span>
+        ${P.wheel ? '' : `<button type="button" class="ios-arr" data-act="cnav" data-v="-1" aria-label="Previous month">${ICON.il}</button><button type="button" class="ios-arr" data-act="cnav" data-v="1" aria-label="Next month">${ICON.ir}</button>`}</div>
+      ${body}
+      <div class="ios-foot"><button type="button" class="ios-reset" data-act="creset">Reset</button><span class="grow"></span><button type="button" class="ios-ok" data-act="cdone" aria-label="Done">${ICON.check}</button></div>
+      <i class="ios-tail" style="left:${tail}"></i></div>`;
+  if (P.wheel){
+    const wm = $('#wm'), wy = $('#wy');
+    wm.scrollTop = P.vm * 44; wy.scrollTop = (P.vy - 1900) * 44;
+    const bind = (col, apply) => { let t; col.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(col.scrollTop / 44); apply(i); col.querySelectorAll('.ios-it').forEach((b,k) => b.classList.toggle('on', k === i)); inLayer('.ios-my').firstChild.nodeValue = `${MONTHS[P.vm]} ${P.vy} `; }, 110); }); };
+    bind(wm, i => P.vm = Math.max(0, Math.min(11, i)));
+    bind(wy, i => P.vy = 1900 + Math.max(0, Math.min(200, i)));
+  }
+}
+function position(){
+  const P = S.P, L = layer(), pop = inLayer('.ios-pop'), sc = $('#scroll');
+  const box = sc.querySelector(`[data-field="${P.id}"] .livef-hit`); if (!box || !pop) return;
+  const place = () => {
+    const k = L.getBoundingClientRect().height / L.offsetHeight || 1;
+    const br = box.getBoundingClientRect(), lr = L.getBoundingClientRect();
+    const top = (br.top - lr.top) / k, bottom = (br.bottom - lr.top) / k, mid = (br.left - lr.left + br.width / 2) / k;
+    const h = pop.offsetHeight;
+    pop.querySelector('.ios-tail').style.left = Math.max(24, Math.min(300, mid - 12 - 12)) + 'px';
+    if (top - h - 14 >= 6){ pop.className = 'ios-pop above'; pop.style.top = (top - h - 14) + 'px'; return 0; }
+    pop.className = 'ios-pop below'; pop.style.top = (bottom + 14) + 'px';
+    return bottom + 14 + h - (L.offsetHeight - 8);
+  };
+  const over = place();
+  if (over > 0){ sc.scrollTop += over; place(); }
+}
+function cClick(a, v){
+  const P = S.P;
+  switch (a){
+    case 'cday': {
+      const d = fromIso(v); S.values[P.id] = d;
+      const ids = [P.id];
+      if (F[P.id].term){ S.values[F[P.id].pair] = addYears(d, F[P.id].term); ids.push(F[P.id].pair); }
+      updateFields(ids); renderC(); break; }
+    case 'cnav': { const d = new Date(P.vy, P.vm + (+v), 1); P.vy = d.getFullYear(); P.vm = d.getMonth(); renderC(); break; }
+    case 'cwheel': P.wheel = !P.wheel; renderC(); break;
+    case 'cwm': { P.vm = +v; const c = $('#wm'); c.scrollTo({top:P.vm*44, behavior:'smooth'}); break; }
+    case 'cwy': { P.vy = +v; const c = $('#wy'); c.scrollTo({top:(P.vy-1900)*44, behavior:'smooth'}); break; }
+    case 'creset': S.values[P.id] = null; updateFields([P.id]); renderC(); break;
+    case 'cdone': closeAny(true); break;
+  }
+}
+
+/* ================= N and F: DAL V4 picker ================= */
+const mIdx = d => d.getFullYear() * 12 + d.getMonth();
+const MIN_I = 1900 * 12, MAX_I = (TODAY.getFullYear() + 50) * 12 + 11;
+const small = () => document.body.classList.contains('small');
+
+function openNF(id){
+  const f = F[id]; let P;
+  if (f.pair && S.range === 'one'){
+    const sId = f.role === 'start' ? id : f.pair, eId = f.role === 'end' ? id : f.pair;
+    P = {kind:'nf', range:true, sId, eId, a:S.values[sId], b:S.values[eId], active:f.role};
+    const base = (P.active === 'end' ? (P.b || P.a) : P.a) || TODAY;
+    P.vy = base.getFullYear(); P.vm = base.getMonth();
+  } else {
+    const sel = S.values[id];
+    P = {kind:'nf', range:false, id, sel, guided:!!f.guided && S.mode === 'guided'};
+    const start = f.role === 'end' ? S.values[f.pair] : null;
+    const base = sel || (start && start > TODAY ? start : TODAY);
+    P.vy = base.getFullYear(); P.vm = base.getMonth();
+    P.step = P.guided && !sel ? 1 : 3;
+  }
+  P.view = 'day'; P.err = {}; P.dg = {}; P.fresh = {}; P.fieldId = id;
+  S.P = P;
+  buildOverlay();
+  document.body.classList.add('picker-open');
+}
+function title(){ const P = S.P; return P.range ? PAGES[S.page].pick : sentence(F[P.id].label); }
+function dalHTML(key, label){
+  return `<div class="dal" data-dal="${key}"><div class="dal-box"><label class="dal-lab" for="ti-${key}">${label}</label>
+    <input id="ti-${key}" class="dal-in" data-ti="${key}" type="text" inputmode="${small() ? 'numeric' : 'none'}" enterkeyhint="done" autocomplete="off" aria-describedby="th-${key}"></div>
+    <div class="dal-hint" id="th-${key}">MM/DD/YYYY</div></div>`;
+}
+function sheetHead(){
+  const P = S.P;
+  if (!P.range) return `<div class="hd sh-hd"><p class="sh-lab">Selected date</p><p class="sh-val" id="shv-s" aria-live="polite"></p></div>`;
+  const col = (k, role, lab) => `<button type="button" class="sh-col" data-act="shcol" data-v="${role}" data-k="${k}"><span class="sh-lab">${lab}</span><span class="sh-val" id="shv-${k}"></span></button>`;
+  return `<div class="hd rng sh-hd"><div class="hd-row">${col('a','start','Start date')}<span class="hd-arr" aria-hidden="true">→</span>${col('b','end','End date')}</div></div>`;
+}
+function syncSheet(){
+  const P = S.P; if (!P || !P.sheet) return;
+  ['s','a','b'].forEach(k => { const el = inLayer(`#shv-${k}`); if (!el) return; const v = getVal(k);
+    el.textContent = v ? fmtFull(v) : (k === 's' ? 'No date selected' : 'Select date'); el.classList.toggle('none', !v); });
+  layer().querySelectorAll('.sh-col').forEach(c => { const on = c.dataset.v === P.active; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+  layer().querySelectorAll('.sh-val').forEach(fitText);
+}
+function buildOverlay(){
+  const P = S.P, st = S.style;
+  if (S.opt === 'f'){
+    /* F: DAL V4 bottom sheet – drag handle, centred title, close on the right, divider + ghost CLEAR / primary SAVE. No typing (typing is in the page field). */
+    P.sheet = true;
+    layer().innerHTML = `<div class="ov t-sheet"><div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pkT">
+      <div class="drag" data-drag="1" aria-hidden="true"><div class="handle"></div></div>
+      <div class="top"><span style="width:40px"></span><h2 id="pkT">${title()}</h2><button type="button" class="xbtn" data-act="close" aria-label="Close without saving">${ICON.x}</button></div>
+      ${sheetHead()}<div class="body" id="pkBody"></div><div class="foot" id="pkFoot"></div></div></div>`;
+    syncSheet(); renderBody(); renderFoot(); focusInBody();
+    return;
+  }
+  const head = P.range
+    ? `<div class="hd rng"><div class="hd-row">${dalHTML('a','Start date')}<span class="hd-arr" aria-hidden="true">→</span>${dalHTML('b','End date')}</div><p class="hd-help" id="hdHelp">Type or select below</p></div>`
+    : `<div class="hd">${dalHTML('s','Type or select below')}</div>`;
+  const inner = `${head}<div class="body" id="pkBody"></div><div class="foot" id="pkFoot"></div>`;
+  const x = `<button type="button" class="xbtn" data-act="close" aria-label="Close without saving">${ICON.x}</button>`;
+  const h2 = `<h2 id="pkT">${title()}</h2>`;
+  const top = st === 'dal' ? `<div class="top">${h2}${x}</div>`                       /* DAL V4 modal: grey title bar, close on the right */
+            : st === 'm3'  ? `<div class="top">${x}${h2}<button type="button" class="m3-save" data-act="save">Save</button></div>`  /* M3 full-screen: close left, Save top right */
+            : `<div class="top">${x}${h2}</div>`;                                       /* Light: white, close on the left */
+  layer().innerHTML = `<div class="ov t-${st}"><div class="fs" role="dialog" aria-modal="true" aria-labelledby="pkT">${top}${inner}</div></div>`;
+  syncHead(); renderBody(); renderFoot(); focusInBody();
+}
+const getVal = key => key === 's' ? S.P.sel : key === 'a' ? S.P.a : S.P.b;
+/* Typing: the user types digits (MM DD YYYY). While typing the field shows 12/01/20…;
+   once the date is complete it shows "December 1, 2026" in large type. */
+function displayFor(key, focused){
+  const P = S.P, v = getVal(key);
+  if (focused || P.err[key]) return mask(P.dg[key] || '');
+  return v ? fmtFull(v) : '';
+}
+function fitText(el){
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && fs > 14){ fs -= 1; el.style.fontSize = fs + 'px'; }
+}
+function syncHead(){
+  const P = S.P;
+  ['s','a','b'].forEach(key => {
+    const el = inLayer(`[data-ti="${key}"]`); if (!el) return;
+    const wrap = el.closest('.dal'), focused = document.activeElement === el, v = getVal(key), err = P.err[key];
+    const big = !!v && !err && !focused;
+    el.value = displayFor(key, focused);
+    wrap.classList.toggle('big', big);
+    wrap.classList.toggle('focus', focused);
+    wrap.classList.toggle('up', focused || el.value !== '');
+    wrap.classList.toggle('active', focused || (P.range && ((key === 'a') === (P.active === 'start'))));
+    wrap.classList.toggle('err', !!err);
+    wrap.querySelector('.dal-lab').textContent = key === 's' ? (big ? 'Selected date' : 'Type or select below') : (key === 'a' ? 'Start date' : 'End date');
+    const hh = inLayer('#hdHelp'); if (hh) hh.classList.toggle('hidden', !!layer().querySelector('.dal.focus, .dal.err'));
+    el.setAttribute('aria-invalid', err ? 'true' : 'false');
+    inLayer(`#th-${key}`).textContent = err || 'MM/DD/YYYY';
+    if (P.range) fitText(el);
+    if (focused){ const n = el.value.length; try { el.setSelectionRange(P.fresh[key] ? 0 : n, n); } catch(_){} }
+  });
+}
+function curLimits(){
+  const P = S.P;
+  if (P.range) return P.active === 'start' ? limits(P.sId, null) : limits(P.eId, P.a);
+  const f = F[P.id];
+  return limits(P.id, f.role === 'end' ? S.values[f.pair] : null);
+}
+function yearList(lim){
+  let lo = 1900, hi = TODAY.getFullYear() + 50;
+  if (lim.mx) hi = lim.mx.getFullYear();
+  if (lim.mn) lo = lim.mn.getFullYear();
+  const ys = []; for (let y = lo; y <= hi; y++) ys.push(y);
+  if (lim.mx) ys.reverse();          // past dates: newest year first
+  return ys;
+}
+function monthOff(y, i, lim){ return (lim.mn && new Date(y, i+1, 0) < lim.mn) || (lim.mx && new Date(y, i, 1) > lim.mx); }
+function yearTiles(sel, act, lim){
+  return yearList(lim).map(y => `<button type="button" class="tile ${y===TODAY.getFullYear()?'cur':''}" role="option" aria-selected="${y===sel}" data-act="${act}" data-v="${y}">${y}</button>`).join('');
+}
+function monthTiles(y, sel, act, lim){
+  return MONTHS.map((m,i) => `<button type="button" class="tile ${y===TODAY.getFullYear() && i===TODAY.getMonth()?'cur':''}" role="option" aria-selected="${i===sel}" data-act="${act}" data-v="${i}" aria-label="${m} ${y}" ${monthOff(y,i,lim)?'disabled':''}>${MON3[i]}</button>`).join('');
+}
+function selInfo(){
+  const P = S.P; let sels, bs = null, be = null, mark = null;
+  if (P.range){ sels = [P.a, P.b]; if (P.a && P.b && P.b > P.a){ bs = P.a; be = P.b; } }
+  else {
+    sels = [P.sel];
+    const f = F[P.id];
+    if (f.role === 'end'){ const st = S.values[f.pair]; if (st && P.sel && P.sel > st){ bs = st; be = P.sel; } else if (st && !same(st, P.sel)) mark = st; }
+  }
+  return {sels, bs, be, mark};
+}
+function cellsHTML(y, m, lim, si, trailing){
+  const first = new Date(y, m, 1).getDay(), n = dim(y, m);
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<span class="blank"></span>';
+  for (let d = 1; d <= n; d++){
+    const dt = new Date(y, m, d);
+    const off = (lim.mn && dt < lim.mn) || (lim.mx && dt > lim.mx);
+    const isSel = si.sels.some(s => same(s, dt));
+    const c = ['day', same(dt,TODAY)?'today':'', isSel?'sel':'', same(dt,si.mark)?'smark':'',
+      si.bs && dt > si.bs && dt < si.be ? 'band' : '', si.bs && same(dt,si.bs) ? 'band-s' : '', si.be && same(dt,si.be) ? 'band-e' : ''].join(' ');
+    const lab = `${WDL[dt.getDay()]}, ${fmt(dt)}${same(dt,TODAY)?', today':''}${off?', not available':''}`;
+    cells += `<button type="button" class="${c}" data-act="day" data-v="${iso(dt)}" aria-label="${lab}" aria-pressed="${isSel}" tabindex="-1" ${off?'disabled':''}><i>${d}</i></button>`;
+  }
+  if (trailing) for (let i = first + n; i < 42; i++) cells += '<span class="blank"></span>';
+  return cells;
+}
+/* --- Month navigation: vertical scroll (M3 modal) or arrows --- */
+function winBounds(lim){ return {lo: Math.max(MIN_I, lim.mn ? mIdx(lim.mn) : MIN_I), hi: Math.min(MAX_I, lim.mx ? mIdx(lim.mx) : MAX_I)}; }
+function monthsHTML(s, e, lim, si){
+  let h = '';
+  for (let i = s; i <= e; i++){ const y = Math.floor(i/12), m = i % 12;
+    h += `<section class="mon" data-mi="${i}" aria-label="${MONTHS[m]} ${y}"><h3 class="mon-h">${MONTHS[m]} ${y}</h3><div class="grid">${cellsHTML(y, m, lim, si, false)}</div></section>`; }
+  return h;
+}
+function chipsHTML(g){
+  const P = S.P;
+  const chip = kind => {
+    const open = (g && ((kind === 'year' && P.step === 1) || (kind === 'month' && P.step === 2))) || (!g && P.view === kind);
+    const act = g ? `data-act="gstep" data-v="${kind==='year'?1:2}"` : `data-act="view" data-v="${kind}"`;
+    const txt = kind === 'month' ? MONTHS[P.vm] : P.vy;
+    return `<button type="button" class="chip" data-chip="${kind}" ${act} aria-expanded="${open}" aria-label="${kind==='month'?'Month':'Year'}: ${txt}. Change"><span class="chip-t">${txt}</span>${open?ICON.up:ICON.drop}</button>`;
+  };
+  const arrows = S.nav === 'arrows' && P.view === 'day' && !(g && P.step < 3)
+    ? `<span class="grow"></span><button type="button" class="arr" data-act="nav" data-v="-1" aria-label="Previous month">${ICON.l}</button><button type="button" class="arr" data-act="nav" data-v="1" aria-label="Next month">${ICON.r}</button>` : '';
+  return `<div class="nav">${chip('month')}${chip('year')}${arrows}</div>`;
+}
+function renderBody(opt = {}){
+  const P = S.P, lim = curLimits(), g = !P.range && P.guided;
+  const oldList = $('#mlist'), keep = opt.keep && oldList ? oldList.scrollTop : null;
+  let h;
+  if (g && P.step < 3){
+    h = P.step === 1
+      ? `<div class="panel"><p class="step">Step 1 of 3 · <b>Select year</b></p><div class="tiles" id="ylist" role="listbox" aria-label="Select year">${yearTiles(P.sel ? P.sel.getFullYear() : null, 'gy', lim)}</div></div>`
+      : `<div class="panel"><p class="step">Step 2 of 3 · <b>Select month</b> in ${P.vy}</p><div class="tiles" role="listbox" aria-label="Select month">${monthTiles(P.vy, P.sel ? P.sel.getMonth() : null, 'gm', lim)}</div></div>`;
+  } else if (P.view === 'year'){
+    h = `<div class="panel">${chipsHTML(false)}<div class="tiles" id="ylist" role="listbox" aria-label="Select year">${yearTiles(P.vy, 'vy', lim)}</div></div>`;
+  } else if (P.view === 'month'){
+    h = `<div class="panel">${chipsHTML(false)}<div class="tiles" role="listbox" aria-label="Select month">${monthTiles(P.vy, P.vm, 'vm', lim)}</div></div>`;
+  } else {
+    const si = selInfo(), ht = helpText();
+    const wk = `<div class="wk" id="wk" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div>`;
+    let cal;
+    if (S.nav === 'scroll'){
+      const b = winBounds(lim);
+      if (!opt.keep || !P.win){ const A = Math.min(b.hi, Math.max(b.lo, P.vy*12 + P.vm)); P.win = {s: Math.max(b.lo, A - 6), e: Math.min(b.hi, A + 18)}; }
+      cal = `<div class="mlist" id="mlist">${monthsHTML(P.win.s, P.win.e, lim, si)}</div>`;
+    } else {
+      cal = `<div class="grid grid1 ${P.slide ? 'slide-'+P.slide : ''}" role="group" aria-label="${MONTHS[P.vm]} ${P.vy}">${cellsHTML(P.vy, P.vm, lim, si, true)}</div><span class="grow"></span>`;
+    }
+    h = `<div class="panel">${g ? '<p class="step">Step 3 of 3 · <b>Select day</b></p>' : ''}${chipsHTML(g)}${wk}${cal}${ht ? `<p class="help">${ht}</p>` : ''}</div>`;
+  }
+  $('#pkBody').innerHTML = h;
+  P.slide = null;
+  const ml = $('#mlist');
+  if (ml){
+    ml.addEventListener('scroll', onListScroll, {passive:true});
+    if (keep != null) ml.scrollTop = keep; else scrollToMonth(P.vy*12 + P.vm);
+    syncWk();
+  }
+  // year list: show the selected (or current) year once, when the list opens – no jump after a tap
+  const yl = $('#ylist');
+  if (yl){
+    const t = yl.querySelector('[aria-selected="true"]') || yl.querySelector(`[data-v="${TODAY.getFullYear()}"]`);
+    if (t && (t.offsetTop + t.offsetHeight > yl.clientHeight)) yl.scrollTop = t.offsetTop - yl.clientHeight / 2 + t.offsetHeight / 2;
+  }
+  setRoving();
+}
+function scrollToMonth(i){
+  const ml = $('#mlist'); if (!ml) return;
+  const sec = ml.querySelector(`[data-mi="${i}"]`) || ml.querySelector('.mon');
+  if (sec) ml.scrollTop = sec.offsetTop;
+}
+function syncWk(){ const ml = $('#mlist'), wk = $('#wk'); if (ml && wk) wk.classList.toggle('scroll-on', ml.scrollTop > 2); }
+function onListScroll(){
+  const P = S.P, ml = $('#mlist'); if (!P || !ml) return;
+  syncWk();
+  // month/year dropdowns do NOT follow scrolling – they show the chosen (or selected) month and year
+  // load more months near the ends
+  const lim = curLimits(), b = winBounds(lim), si = selInfo();
+  if (ml.scrollTop < 400 && P.win.s > b.lo){
+    const add = Math.min(12, P.win.s - b.lo), h0 = ml.scrollHeight, t0 = ml.scrollTop;
+    P.win.s -= add; ml.insertAdjacentHTML('afterbegin', monthsHTML(P.win.s, P.win.s + add - 1, lim, si));
+    ml.scrollTop = t0 + (ml.scrollHeight - h0);
+  }
+  if (ml.scrollTop + ml.clientHeight > ml.scrollHeight - 400 && P.win.e < b.hi){
+    const add = Math.min(12, b.hi - P.win.e);
+    ml.insertAdjacentHTML('beforeend', monthsHTML(P.win.e + 1, P.win.e + add, lim, si)); P.win.e += add;
+  }
+}
+function setRoving(){
+  const days = [...layer().querySelectorAll('#pkBody .day:not([disabled])')]; if (!days.length) return;
+  const si = selInfo();
+  const pick = days.find(d => si.sels.some(s => s && d.dataset.v === iso(s))) || days.find(d => d.dataset.v === iso(TODAY)) || days.find(d => { const x = fromIso(d.dataset.v); return x.getFullYear() === S.P.vy && x.getMonth() === S.P.vm; }) || days[0];
+  pick.tabIndex = 0;
+}
+function helpText(){
+  const P = S.P;
+  if (P.range){
+    if (P.active === 'end' && P.a) return 'Dates before the start date aren\'t available.';
+    if (F[P.sId].minToday) return 'Past dates aren\'t available.';
+    return '';
+  }
+  const f = F[P.id];
+  if (f.max === 'today') return 'Future dates aren\'t available.';
+  if (f.role === 'end' && S.values[f.pair]) return 'Dates before the start date aren\'t available.';
+  if (f.minToday) return 'Past dates aren\'t available.';
+  return '';
+}
+function renderFoot(){
+  const P = S.P;
+  const hasVal = P.range ? (P.a || P.b) : P.sel;
+  const clear = hasVal ? '<button type="button" class="tbtn" data-act="clear">Clear</button>' : '';
+  const st = P.sheet ? 'sheet' : S.style;
+  $('#pkFoot').innerHTML = st === 'sheet'
+    ? `<span class="grow"></span>${hasVal ? '<button type="button" class="cta ghost" data-act="clear">Clear</button>' : ''}<button type="button" class="cta" data-act="save">Save</button>`
+    : st === 'dal'
+    ? `<span class="grow"></span>${hasVal ? '<button type="button" class="cta-sm ghost" data-act="clear">Clear</button>' : ''}<button type="button" class="cta-sm" data-act="save">Save</button>`
+    : st === 'm3' ? `${hasVal ? '<button type="button" class="m3-txt" data-act="clear">Clear</button>' : ''}<span class="grow"></span>`
+    : `${clear}<span class="grow"></span><button type="button" class="cta" data-act="save">Save</button>`;
+  $('#pkFoot').classList.toggle('hidden', st === 'm3' && !hasVal);
+}
+function refresh(keep){ syncHead(); syncSheet(); renderBody({keep}); renderFoot(); }
+function focusInBody(sel){
+  const b = (sel && inLayer(sel)) || inLayer('#pkBody .tile[aria-selected="true"]') || inLayer('#pkBody .day[tabindex="0"]') || inLayer('#pkBody .tile:not([disabled])');
+  b && b.focus({preventScroll:true});
+}
+function applyStart(d){
+  const P = S.P; P.a = d;
+  if (!d) return;
+  if (F[P.sId].term) P.b = addYears(d, F[P.sId].term);
+  else if (P.b && P.b < d) P.b = null;
+}
+function setVal(key, d){
+  const P = S.P;
+  if (key === 's') P.sel = d;
+  else if (key === 'a') applyStart(d);
+  else P.b = d;
+}
+function ruleFor(key, d){
+  const P = S.P;
+  if (key === 's'){ const f = F[P.id]; return ruleMsg(P.id, d, f.role === 'end' ? S.values[f.pair] : null); }
+  if (key === 'a') return ruleMsg(P.sId, d, null);
+  return ruleMsg(P.eId, d, P.a);
+}
+/* change year or month of the selected date, keep the day (clamped to the month and to date limits) */
+function keepDay(){
+  const P = S.P, key = P.range ? (P.active === 'start' ? 'a' : 'b') : 's', cur = getVal(key);
+  if (!cur) return;
+  let d = new Date(P.vy, P.vm, Math.min(cur.getDate(), dim(P.vy, P.vm)));
+  const lim = curLimits();
+  if (lim.mx && d > lim.mx) d = lim.mx;
+  if (lim.mn && d < lim.mn) d = lim.mn;
+  setVal(key, d); P.err[key] = null; P.dg[key] = digitsOf(d);
+}
+function goTo(d){ const P = S.P; P.vy = d.getFullYear(); P.vm = d.getMonth(); P.view = 'day'; if (!P.range && P.guided) P.step = 3; }
+
+function nfClick(a, v){
+  const P = S.P;
+  switch (a){
+    case 'close': closeAny(true); break;
+    case 'save': {
+      layer().querySelectorAll('[data-ti]').forEach(i => { if (document.activeElement === i) checkKey(i.dataset.ti); });
+      const bad = Object.keys(P.err).find(k => P.err[k]);
+      if (bad){ syncHead(); inLayer(`[data-ti="${bad}"]`).focus(); return; }
+      let ids;
+      if (P.sheet){ [P.id, P.sId, P.eId].forEach(i => { if (i){ FS.err[i] = null; FS.dg[i] = ''; } }); }
+      if (P.range){ S.values[P.sId] = P.a; S.values[P.eId] = P.b; ids = [P.sId, P.eId]; }
+      else {
+        S.values[P.id] = P.sel; ids = [P.id];
+        if (F[P.id].term && P.sel){ S.values[F[P.id].pair] = addYears(P.sel, F[P.id].term); ids.push(F[P.id].pair); }
+        if (P.id === 's5' && P.sel && S.values.e5 && S.values.e5 < P.sel){ S.values.e5 = null; ids.push('e5'); }
+      }
+      closeAny(true); updateFields(ids);
+      announce('Saved'); break; }
+    case 'shcol': {
+      P.active = v; const base = v === 'end' ? (P.b || P.a) : P.a;
+      if (base){ P.vy = base.getFullYear(); P.vm = base.getMonth(); }
+      P.view = 'day'; refresh(); break; }
+    case 'clear':
+      if (P.range){ P.a = P.b = null; P.active = 'start'; } else P.sel = null;
+      P.err = {}; P.dg = {}; refresh(true); focusInBody(); break;
+    case 'day': {
+      const d = fromIso(v);
+      P.vy = d.getFullYear(); P.vm = d.getMonth();   // dropdowns show the picked day's month and year
+      if (P.range){
+        if (P.active === 'start'){ applyStart(d); P.active = 'end'; P.err.a = null; }
+        else { P.b = d; P.err.b = null; }
+      } else { P.sel = d; P.err.s = null; }
+      P.dg = {};
+      refresh(true); focusInBody(`.day[data-v="${v}"]`); break; }
+    case 'nav': { const d = new Date(P.vy, P.vm + (+v), 1); P.vy = d.getFullYear(); P.vm = d.getMonth(); P.slide = +v > 0 ? 'next' : 'prev'; renderBody(); focusInBody(`.arr[data-v="${v}"]`); break; }
+    case 'view': P.view = P.view === v ? 'day' : v; renderBody(); focusInBody(P.view === 'day' ? `.chip[data-v="${v}"]` : null); break;
+    /* open: year and month can be changed in any order; a selected day is kept */
+    case 'vy': P.vy = +v; keepDay(); P.view = 'day'; refresh(); focusInBody(); break;
+    case 'vm': P.vm = +v; keepDay(); P.view = 'day'; refresh(); focusInBody(); break;
+    /* guided: tap a year → months; tap a month → days. No OK, no Back. A selected day is kept. */
+    case 'gy': P.vy = +v; keepDay(); P.step = 2; refresh(); focusInBody(); break;
+    case 'gm': P.vm = +v; keepDay(); P.step = 3; P.view = 'day'; refresh(); focusInBody(); break;
+    case 'gstep': P.step = P.step === +v ? 3 : +v; P.view = 'day'; renderBody(); focusInBody(); break;
+  }
+}
+/* partial date left in the field → error */
+function checkKey(key){
+  const P = S.P, g = P.dg[key] || '';
+  if (g.length > 0 && g.length < 8) P.err[key] = 'Enter month, day and year, like 12/01/2026.';
+}
+function evalDigits(key){
+  const P = S.P, g = P.dg[key] || '';
+  P.err[key] = null;
+  if (g.length < 8){
+    if (key === 'a') P.a = null; else setVal(key, null);   // value is being replaced
+  } else {
+    const r = check(+g.slice(0,2), +g.slice(2,4), g.slice(4));
+    if (r.error) P.err[key] = r.error;
+    else { const re = ruleFor(key, r.date); if (re) P.err[key] = re; else { setVal(key, r.date); goTo(r.date); } }
+  }
+  syncHead(); renderBody(); renderFoot();
+}
+function pushDigit(key, ch){
+  const P = S.P;
+  if (P.fresh[key]){ P.dg[key] = ''; P.fresh[key] = false; }
+  if ((P.dg[key] || '').length >= 8) return;
+  P.dg[key] = (P.dg[key] || '') + ch; evalDigits(key);
+}
+function popDigit(key){
+  const P = S.P;
+  if (P.fresh[key]){ P.dg[key] = ''; P.fresh[key] = false; }
+  else P.dg[key] = (P.dg[key] || '').slice(0, -1);
+  evalDigits(key);
+}
+document.addEventListener('beforeinput', e => {
+  const ft = e.target; if (ft.dataset && ft.dataset.fi){
+    e.preventDefault(); const id = ft.dataset.fi, it = e.inputType;
+    if (it === 'insertText' || it === 'insertReplacementText'){ for (const ch of (e.data || '')) if (/\d/.test(ch)) fPush(id, ch); }
+    else if (it.startsWith('delete')) fPop(id);
+    else if (it === 'insertFromPaste'){ const r = parse(e.dataTransfer ? e.dataTransfer.getData('text') : ''); if (r.date){ FS.dg[id] = digitsOf(r.date); FS.fresh[id] = false; fSync(id); } }
+    return;
+  }
+  const t = e.target; if (!t.dataset || !t.dataset.ti || !S.P) return;
+  e.preventDefault();
+  const key = t.dataset.ti, it = e.inputType;
+  if (it === 'insertText' || it === 'insertReplacementText'){ for (const ch of (e.data || '')) if (/\d/.test(ch)) pushDigit(key, ch); }
+  else if (it.startsWith('delete')) popDigit(key);
+  else if (it === 'insertFromPaste'){
+    const txt = e.dataTransfer ? e.dataTransfer.getData('text') : (e.data || '');
+    const r = parse(txt || '');
+    if (r.date){ S.P.dg[key] = digitsOf(r.date); S.P.fresh[key] = false; evalDigits(key); }
+  }
+});
+function onInput(e){   // fallback for keyboards that ignore beforeinput
+  const t = e.target; if (!t.dataset || !t.dataset.ti || !S.P) return;
+  const key = t.dataset.ti; S.P.dg[key] = t.value.replace(/\D/g,'').slice(0,8); S.P.fresh[key] = false; evalDigits(key);
+}
+function onFocusIn(e){
+  const ft = e.target;
+  if (ft.dataset && ft.dataset.fi){
+    const id = ft.dataset.fi, v = S.values[id];
+    if (S.P && S.P.kind === 'f') closeF();
+    if (!FS.err[id]) FS.dg[id] = v ? digitsOf(v) : '';
+    FS.fresh[id] = true; fSync(id); showKb(); $('#phone').classList.add('kb-open');
+    requestAnimationFrame(() => fHintVisible(id)); setTimeout(() => fHintVisible(id), 350);
+    return;
+  }
+  const t = e.target; if (!t.dataset || !t.dataset.ti || !S.P) return;
+  layer().querySelector('.ov')?.classList.add('typing');
+  const P = S.P, key = t.dataset.ti, v = getVal(key);
+  if (!P.err[key]) P.dg[key] = v ? digitsOf(v) : '';
+  P.fresh[key] = true;
+  if (P.range){
+    P.active = key === 'a' ? 'start' : 'end';
+    const base = (P.active === 'end' ? (P.b || P.a) : P.a);
+    if (base){ P.vy = base.getFullYear(); P.vm = base.getMonth(); }
+    P.view = 'day'; renderBody();
+  }
+  syncHead(); showKb();
+}
+function onFocusOut(e){
+  const ft = e.target;
+  if (ft.dataset && ft.dataset.fi){ fCommit(ft.dataset.fi); setTimeout(() => { const a = document.activeElement; if (!a || !a.dataset || !a.dataset.fi) $('#phone').classList.remove('kb-open'); if (!a || !a.dataset || !(a.dataset.ti || a.dataset.fi)) hideKb(); }, 0); return; }
+  const t = e.target; if (!t.dataset || !t.dataset.ti || !S.P) return;
+  setTimeout(() => { const a = document.activeElement; if (!a || !a.dataset || !a.dataset.ti) layer().querySelector('.ov')?.classList.remove('typing'); }, 0);
+  const key = t.dataset.ti; S.P.fresh[key] = false;
+  checkKey(key);
+  setTimeout(() => { if (S.P) syncHead(); const a = document.activeElement; if (!a || !a.dataset || !a.dataset.ti) hideKb(); }, 0);
+}
+
+/* F: keep the field's label, input and MM/DD/YYYY hint visible above the keyboard */
+function fHintVisible(id){
+  const el = $(`#scroll [data-field="${id}"]`), sc = $('#scroll'); if (!el || !sc) return;
+  const hint = el.querySelector('.ff-hint'), sr = sc.getBoundingClientRect(), k = sr.height / sc.offsetHeight || 1;
+  let limit;
+  if (small()){ const vv = window.visualViewport; limit = vv ? vv.offsetTop + vv.height : window.innerHeight; }
+  else limit = $('#kb').classList.contains('show') ? sr.bottom - $('#kb').offsetHeight * k : sr.bottom;
+  limit = Math.min(limit, sr.bottom);
+  const over = hint.getBoundingClientRect().bottom + 16 * k - limit;
+  if (over > 0) sc.scrollTop += over / k;
+  const top = el.getBoundingClientRect().top - sr.top;
+  if (top < 0) sc.scrollTop += top / k - 8;
+}
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.dataset && a.dataset.fi) setTimeout(() => fHintVisible(a.dataset.fi), 50); });
+
+/* ---------- Simulated number pad (desktop preview; a real phone uses its own keyboard) ---------- */
+const KEYS = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ']];
+function buildKb(){
+  $('#kb').innerHTML = `<div class="kb-bar"><button type="button" data-kb="done">Done</button></div>
+    <div class="kb-grid">${KEYS.map(k => `<button type="button" class="kb-k" data-kb="${k[0]}" tabindex="-1"><b>${k[0]}</b><small>${k[1]}</small></button>`).join('')}
+    <span class="kb-k ghost"></span><button type="button" class="kb-k" data-kb="0" tabindex="-1"><b>0</b><small></small></button>
+    <button type="button" class="kb-k del" data-kb="del" tabindex="-1" aria-label="Delete"><svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path d="M9 2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 11z" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 7l8 8M21 7l-8 8" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>`;
+}
+function showKb(){
+  if (small()) return;
+  const kb = $('#kb'); kb.classList.add('show'); kb.setAttribute('aria-hidden','true');
+  requestAnimationFrame(() => { layer().style.bottom = kb.offsetHeight + 'px'; });
+}
+function hideKb(){ $('#kb').classList.remove('show'); layer().style.bottom = ''; }
+$('#kb').addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-kb]'); if (!k) return;
+  e.preventDefault();
+  const a = document.activeElement, key = k.dataset.kb;
+  if (key === 'done'){ a && a.blur(); return; }
+  if (a && a.dataset && a.dataset.fi){ if (key === 'del') fPop(a.dataset.fi); else fPush(a.dataset.fi, key); return; }
+  if (!a || !a.dataset || !a.dataset.ti) return;
+  if (key === 'del') popDigit(a.dataset.ti); else pushDigit(a.dataset.ti, key);
+});
+
+/* ================= F: simplified inline – type in the field, calendar icon opens the DAL V4 docked calendar ================= */
+const FS = {dg:{}, err:{}, fresh:{}};
+function fStart(id){ const f = F[id]; return f.role === 'end' ? S.values[f.pair] : null; }
+function fFieldHTML(id){
+  const v = S.values[id], f = F[id], err = FS.err[id];
+  const val = err ? mask(FS.dg[id] || '') : (v ? fmtFull(v) : '');
+  return `<div class="lf ff ${val ? 'up' : ''} ${err ? 'err' : ''}" data-field="${id}">
+    <div class="ff-row"><div class="ff-box"><label class="ff-lab" for="fi-${id}">${sentence(f.label)}</label>
+      <input id="fi-${id}" class="ff-in" data-fi="${id}" type="text" inputmode="${small() ? 'numeric' : 'none'}" enterkeyhint="done" autocomplete="${id === 'dob' ? 'bday' : 'off'}" value="${val}" aria-describedby="fh-${id}" ${err ? 'aria-invalid="true"' : ''}></div>
+      <button type="button" class="ff-ic" data-act="fopen" data-f="${id}" aria-label="Choose ${sentence(f.label).toLowerCase()} from calendar" aria-haspopup="dialog">${ICON.cal24}</button></div>
+    <div class="ff-hint" id="fh-${id}">${err || 'MM/DD/YYYY'}</div><div class="fslot"></div></div>`;
+}
+function fRefresh(ids){ ids.forEach(id => { const el = $(`#scroll [data-field="${id}"]`); if (el){ el.outerHTML = fFieldHTML(id); const n = $(`#scroll [data-field="${id}"]`); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }); }
+function fSync(id){
+  const el = $(`#scroll [data-field="${id}"]`); if (!el) return;
+  const inp = el.querySelector('.ff-in'), focused = document.activeElement === inp, v = S.values[id], err = FS.err[id];
+  inp.value = (focused || err) ? mask(FS.dg[id] || '') : (v ? fmtFull(v) : '');
+  el.classList.toggle('up', focused || inp.value !== '');
+  el.classList.toggle('active', focused);
+  el.classList.toggle('err', !!err);
+  inp.setAttribute('aria-invalid', err ? 'true' : 'false');
+  el.querySelector('.ff-hint').textContent = err || 'MM/DD/YYYY';
+  if (focused){ const n = inp.value.length; try { inp.setSelectionRange(FS.fresh[id] ? 0 : n, n); } catch(_){} }
+}
+function fPush(id, ch){ if (FS.fresh[id]){ FS.dg[id] = ''; FS.fresh[id] = false; } if ((FS.dg[id] || '').length < 8) FS.dg[id] = (FS.dg[id] || '') + ch; FS.err[id] = null; fSync(id); }
+function fPop(id){ if (FS.fresh[id]){ FS.dg[id] = ''; FS.fresh[id] = false; } else FS.dg[id] = (FS.dg[id] || '').slice(0, -1); FS.err[id] = null; fSync(id); }
+/* leaving the field: save, or show what's wrong */
+function fCommit(id){
+  const g = FS.dg[id] || ''; FS.fresh[id] = false;
+  if (!g){ S.values[id] = null; FS.err[id] = null; }
+  else if (g.length < 8) FS.err[id] = 'Enter month, day and year, like 12/01/2026.';
+  else {
+    const r = check(+g.slice(0,2), +g.slice(2,4), g.slice(4));
+    if (r.error) FS.err[id] = r.error;
+    else { const re = ruleMsg(id, r.date, fStart(id)); if (re) FS.err[id] = re; else { FS.err[id] = null; fSave(id, r.date); return; } }
+  }
+  fSync(id);
+}
+function fSave(id, d){
+  S.values[id] = d; const ids = [id];
+  if (F[id].term && d){ const e = F[id].pair; S.values[e] = addYears(d, F[id].term); FS.err[e] = null; ids.push(e); }
+  if (id === 's5' && d && S.values.e5 && S.values.e5 < d){ S.values.e5 = null; ids.push('e5'); }
+  fRefresh(ids); announce(d ? `${sentence(F[id].label)} saved: ${fmtFull(d)}` : `${sentence(F[id].label)} cleared`);
+}
+
+/* --- docked calendar (DAL V4, as in the first prototype's option C) --- */
+function openF(id){
+  if (S.P && S.P.kind === 'f' && S.P.id === id){ closeF(); return; }
+  closeF();
+  if (S.fcal === 'sheet'){ openNF(id); return; }   // F + DAL V4 bottom sheet
+  const v = S.values[id], lim = limits(id, fStart(id));
+  const base = v || (lim.mn && lim.mn > TODAY ? lim.mn : (lim.mx && lim.mx < TODAY ? lim.mx : TODAY));
+  S.P = {kind:'f', id, sel:v, vy:base.getFullYear(), vm:base.getMonth(), dd:null};
+  renderF(true);
+}
+function closeF(returnFocus){
+  if (!S.P || S.P.kind !== 'f') return;
+  const id = S.P.id; S.P = null;
+  document.querySelectorAll('#scroll .fpop').forEach(e => e.remove());
+  if (returnFocus){ const b = $(`#scroll [data-field="${id}"] .ff-ic`); b && b.focus({preventScroll:true}); }
+}
+function renderF(first){
+  const P = S.P, f = F[P.id], lim = limits(P.id, fStart(P.id));
+  document.querySelectorAll('#scroll .fpop').forEach(e => e.remove());
+  const ddBtn = kind => `<button type="button" class="fpop-dd" data-act="fdd" data-v="${kind}" aria-expanded="${P.dd === kind}" aria-label="${kind === 'year' ? 'Year' : 'Month'}: ${kind === 'year' ? P.vy : MONTHS[P.vm]}">${kind === 'year' ? P.vy : MON3[P.vm]}${P.dd === kind ? ICON.up : ICON.drop}</button>`;
+  let body;
+  if (P.dd === 'year'){
+    const lo = lim.mn ? lim.mn.getFullYear() : 1900, hi = lim.mx ? lim.mx.getFullYear() : 2100, ys = [];
+    for (let y = hi; y >= lo; y--) ys.push(y);
+    body = `<div class="fpop-list" id="fylist" role="listbox" aria-label="Choose year">${ys.map(y => `<button type="button" class="fpop-li" role="option" aria-selected="${y === P.vy}" data-act="fpicky" data-v="${y}">${y}</button>`).join('')}</div>`;
+  } else if (P.dd === 'month'){
+    body = `<div class="fpop-list" role="listbox" aria-label="Choose month">${MONTHS.map((m,i) => `<button type="button" class="fpop-li" role="option" aria-selected="${i === P.vm}" data-act="fpickm" data-v="${i}" ${monthOff(P.vy, i, lim) ? 'disabled' : ''}>${m}</button>`).join('')}</div>`;
+  } else {
+    const first = new Date(P.vy, P.vm, 1).getDay(), n = dim(P.vy, P.vm), st = fStart(P.id);
+    const other = f.role === 'start' ? S.values[f.pair] : null;   // end date, for the start calendar
+    let bs = null, be = null;
+    if (st && P.sel && P.sel > st){ bs = st; be = P.sel; }
+    if (other && P.sel && other > P.sel){ bs = P.sel; be = other; }
+    let cells = '';
+    for (let i = 0; i < first; i++) cells += '<span class="fblank"></span>';
+    for (let d = 1; d <= n; d++){
+      const dt = new Date(P.vy, P.vm, d), off = (lim.mn && dt < lim.mn) || (lim.mx && dt > lim.mx);
+      const c = ['fd', same(dt,TODAY)?'today':'', same(dt,P.sel)?'sel':'', st && same(dt,st) && !same(dt,P.sel) ? 'smark' : '',
+        bs && dt > bs && dt < be ? 'band' : '', bs && same(dt,bs) ? 'band-s' : '', be && same(dt,be) ? 'band-e' : ''].join(' ');
+      cells += `<button type="button" class="${c}" data-act="fday" data-v="${iso(dt)}" aria-label="${WDL[dt.getDay()]}, ${fmtFull(dt)}${same(dt,TODAY)?', today':''}${off?', not available':''}" aria-pressed="${same(dt,P.sel)}" ${off?'disabled':''}><i>${d}</i></button>`;
+    }
+    for (let i = first + n; i < 42; i++) cells += '<span class="fblank"></span>';
+    body = `<div class="fpop-nav"><button type="button" class="fpop-arr" data-act="fnav" data-v="-1" aria-label="Previous month">${ICON.l}</button><span aria-live="polite">${MON3[P.vm]}</span><button type="button" class="fpop-arr" data-act="fnav" data-v="1" aria-label="Next month">${ICON.r}</button></div>
+      <div class="fpop-wk" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div><div class="fpop-grid" role="group" aria-label="${MONTHS[P.vm]} ${P.vy}">${cells}</div>`;
+  }
+  const foot = `<div class="fpop-foot">${P.sel ? '<button type="button" class="fbtn" data-act="fclear">Clear</button>' : ''}<span class="grow"></span><button type="button" class="fbtn" data-act="fcancel">Cancel</button><button type="button" class="fbtn ok" data-act="fok">OK</button></div>`;
+  const slot = $(`#scroll [data-field="${P.id}"] .fslot`);
+  slot.insertAdjacentHTML('afterend', `<div class="fpop" role="dialog" aria-label="Choose ${sentence(f.label).toLowerCase()}"><div class="fpop-bar">${ddBtn('year')}${ddBtn('month')}</div>${body}${foot}</div>`);
+  const yl = $('#fylist'); if (yl){ const s = yl.querySelector('[aria-selected="true"]'); if (s) yl.scrollTop = s.offsetTop - yl.clientHeight / 2; }
+  if (first){
+    // keep the calendar visible inside the phone
+    requestAnimationFrame(() => { const pop = $('#scroll .fpop'), sc = $('#scroll'); if (!pop) return;
+      const k = pop.getBoundingClientRect().height / pop.offsetHeight || 1, r = pop.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      if (r.bottom > sr.bottom) sc.scrollTop += (r.bottom - sr.bottom) / k + 12; });
+  }
+}
+function fClick(a, v){
+  const P = S.P;
+  switch (a){
+    case 'fdd': P.dd = P.dd === v ? null : v; renderF(); break;
+    case 'fpicky': P.vy = +v; P.dd = null; renderF(); break;
+    case 'fpickm': P.vm = +v; P.dd = null; renderF(); break;
+    case 'fnav': { const d = new Date(P.vy, P.vm + (+v), 1); P.vy = d.getFullYear(); P.vm = d.getMonth(); renderF(); break; }
+    case 'fday': P.sel = fromIso(v); renderF(); break;
+    case 'fclear': P.sel = null; renderF(); break;           // clears only this field (saved with OK)
+    case 'fcancel': closeF(true); break;
+    case 'fok': { const id = P.id, d = P.sel; FS.err[id] = null; FS.dg[id] = d ? digitsOf(d) : ''; closeF(); fSave(id, d); const b = $(`#scroll [data-field="${id}"] .ff-ic`); b && b.focus({preventScroll:true}); break; }
+  }
+}
+
+/* ---------- Open / close ---------- */
+function openPicker(id){ if (S.opt === 'c') openC(id); else openNF(id); }
+function closeAny(returnFocus){
+  const P = S.P; S.P = null;
+  layer().innerHTML = ''; hideKb();
+  document.body.classList.remove('picker-open');
+  if (returnFocus && P){ const b = $(`#scroll [data-field="${P.fieldId || P.id}"] [data-act="open"], #scroll [data-field="${P.fieldId || P.id}"] [data-act="fopen"]`); b && b.focus({preventScroll:true}); }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  // F: a tap outside the docked calendar closes it without saving
+  if (S.P && S.P.kind === 'f' && !e.target.closest('.fpop') && !e.target.closest('[data-act="fopen"]')) closeF();
+  const t = e.target.closest('[data-act]');
+  if (!t || !$('#phone').contains(t)) return;
+  const a = t.dataset.act, v = t.dataset.v;
+  if (a === 'open'){ t.blur(); openPicker(t.dataset.f); return; }
+  if (a === 'fopen'){ openF(t.dataset.f); return; }
+  if (a === 'back'){ if (S.page > 0) goPage(S.page - 1); return; }
+  if (a === 'next'){ if (S.page < PAGES.length - 1) goPage(S.page + 1); else toast('All done – go back to the study'); return; }
+  if (!S.P) return;
+  if (S.P.kind === 'c') cClick(a, v); else if (S.P.kind === 'f') fClick(a, v); else nfClick(a, v);
+});
+document.addEventListener('input', onInput);
+document.addEventListener('focusin', onFocusIn);
+document.addEventListener('focusout', onFocusOut);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.fi){ e.preventDefault(); e.target.blur(); return; }
+  if (!S.P) return;
+  if (S.P.kind === 'f'){ if (e.key === 'Escape'){ e.preventDefault(); closeF(true); } return; }
+  if (e.key === 'Escape'){ e.preventDefault(); closeAny(true); return; }
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ti){ e.preventDefault(); e.target.blur(); return; }
+  if (S.P.kind === 'nf' && e.target.classList.contains('day')){
+    const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key];
+    if (step){
+      e.preventDefault();
+      const days = [...layer().querySelectorAll('#pkBody .day')], i = days.indexOf(e.target);
+      let j = i + step; while (days[j] && days[j].disabled) j += Math.sign(step);
+      if (days[j]){ days.forEach(d => d.tabIndex = -1); days[j].tabIndex = 0; days[j].focus(); }
+    }
+  }
+  if (e.key === 'Tab' && S.P.kind === 'nf'){
+    const dlg = inLayer('[role="dialog"]');
+    const fs = [...dlg.querySelectorAll('button:not([disabled]), input')].filter(el => el.tabIndex >= 0 && el.offsetParent !== null);
+    const i = fs.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0){ e.preventDefault(); fs[fs.length-1].focus(); }
+    else if (!e.shiftKey && i === fs.length - 1){ e.preventDefault(); fs[0].focus(); }
+  }
+});
+/* arrows mode: swipe between months. Bottom sheet: drag down to close */
+let sx = null, drag = null;
+document.addEventListener('pointerdown', e => {
+  if (!S.P || S.P.kind !== 'nf') return;
+  if (e.target.closest('.grid1')) sx = e.clientX;
+  const dz = e.target.closest('[data-drag]');
+  if (dz){ const sh = dz.closest('.sheet'); const k = sh.getBoundingClientRect().height / sh.offsetHeight || 1; drag = {y0:e.clientY, sh, k, dy:0}; sh.classList.add('dragging'); sh.classList.remove('snap'); try { dz.setPointerCapture(e.pointerId); } catch(_){} }
+});
+document.addEventListener('pointermove', e => { if (!drag) return; drag.dy = Math.max(0, (e.clientY - drag.y0) / drag.k); drag.sh.style.transform = `translateY(${drag.dy}px)`; });
+const endPtr = e => {
+  if (drag){ const d = drag; drag = null; d.sh.classList.remove('dragging'); if (d.dy > 90) closeAny(true); else { d.sh.classList.add('snap'); d.sh.style.transform = ''; } return; }
+  if (sx === null || !S.P) return; const dx = e.clientX - sx; sx = null;
+  if (Math.abs(dx) > 50 && S.P.view === 'day'){ const P = S.P; const d = new Date(P.vy, P.vm + (dx < 0 ? 1 : -1), 1); P.vy = d.getFullYear(); P.vm = d.getMonth(); P.slide = dx < 0 ? 'next' : 'prev'; renderBody(); }
+};
+document.addEventListener('pointerup', endPtr);
+document.addEventListener('pointercancel', endPtr);
+/* controls */
+function goPage(n){ S.page = n; renderCtrl(); renderPage(); const h = $('#scroll .q-h'); h && h.focus({preventScroll:true}); announce(`Page ${n+1} of ${PAGES.length}: ${PAGES[n].title}`); }
+$('#optSeg').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (!b) return; S.opt = b.dataset.opt; resetValues(); renderCtrl(); renderPage(); });
+$('#pageSeg').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; goPage(+b.dataset.page); closeCtrl(); });
+$('#extraRow').addEventListener('click', e => {
+  const r = e.target.closest('[data-range]'), p = e.target.closest('[data-p5]'), md = e.target.closest('[data-mode]'), st = e.target.closest('[data-style]');
+  const fc = e.target.closest('[data-fcal]');
+  if (fc){ S.fcal = fc.dataset.fcal; closeF(); closeAny(false); renderCtrl(); }
+  else if (st){ S.style = st.dataset.style; closeAny(false); renderCtrl(); }
+  else if (md){ S.mode = md.dataset.mode; closeAny(false); renderCtrl(); }
+  else if (r){ S.range = r.dataset.range; closeAny(false); renderCtrl(); }
+  else if (p){ S.p5 = p.dataset.p5; S.values.s5 = TODAY; S.values.e5 = S.p5 === 'both' ? TODAY : null; renderCtrl(); renderPage(); }
+  else if (e.target.id === 'resetBtn'){ resetValues(); renderPage(); }
+});
+function closeCtrl(){ document.body.classList.remove('ctrl-open'); $('#fab').textContent = '⚙'; }
+$('#fab').addEventListener('click', () => { const o = document.body.classList.toggle('ctrl-open'); $('#fab').textContent = o ? '✕' : '⚙'; });
+
+/* Android: the back gesture can close the keyboard without leaving the field – treat it like Done */
+if (window.visualViewport){ let vh = visualViewport.height;
+  visualViewport.addEventListener('resize', () => { const h = visualViewport.height, a = document.activeElement;
+    if (h - vh > 120 && a && a.dataset && (a.dataset.ti || a.dataset.fi)) a.blur(); vh = h; }); }
+function fit(){
+  const small = window.innerWidth < 560;
+  document.body.classList.toggle('small', small);
+  const dw = $('#dw');
+  if (small){ dw.style.transform = ''; dw.style.height = ''; return; }
+  const avail = window.innerHeight - $('#ctrl').offsetHeight - 40;
+  const sc = Math.max(.6, Math.min(1, avail / 868));
+  dw.style.transform = `scale(${sc})`; dw.style.height = (868 * sc) + 'px';
+}
+window.addEventListener('resize', () => { fit(); if (S.P && S.P.kind === 'c') position(); });
+
+fit(); buildKb(); resetValues(); renderCtrl(); renderPage(); fit();
+window.__S = S;
+})();
+</script>
+</body>
+</html>
