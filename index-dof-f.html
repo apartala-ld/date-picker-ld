@@ -26,7 +26,7 @@ html,body{margin:0;height:100%}
 body{font-family:"Open Sans",system-ui,sans-serif;background:#eef0f3;color:#1f2330;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr-only{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== Prototype controls (outside the phone) ===== */
 .ctrl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #d9dce3;padding:10px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -68,14 +68,14 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 .q-q{font-size:19px;margin:0 0 22px;line-height:1.35}
 .q-card{border:1px solid #d6d6d6}
 .q-card-h{background:#f8f8f8;padding:20px 22px;font-size:17px}
-.q-card-b{padding:34px 22px 28px;display:grid;gap:34px}
+.q-card-b{padding:34px 22px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
 .q-card-f{background:#f8f8f8;border-top:1px solid #d6d6d6;padding:16px 20px;color:#7cb08c;font-size:20px}
-.tf input{width:92%;border:0;border-bottom:1px solid #333;font-size:19px;padding:6px 0;outline:none;background:transparent;border-radius:0}
+.tf input{width:100%;max-width:304px;border:0;border-bottom:1px solid #333;font-size:19px;padding:6px 0;outline:none;background:transparent;border-radius:0}
 .tf input::placeholder{color:#9a9a9a}
 .tf small{display:block;font-style:italic;color:#777;font-size:15px;margin-top:10px}
-.q-fields{display:grid;gap:30px}
+.q-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
 .lf-lab{font-size:15px;font-weight:600;color:#8fa9a6;margin-bottom:6px}
-.lf-row{display:flex;align-items:center;gap:24px}
+.lf-row{display:flex;align-items:center;gap:16px}
 .lf-box{width:236px;height:54px;background:#ebebeb;border:0;border-bottom:2px solid #8fb2ac;font-size:19px;color:#333;cursor:pointer;text-align:center;border-radius:0;padding:0}
 .lf-box.empty{color:#8a8a8a}
 .lf-ic{width:44px;height:44px;border:0;background:transparent;color:#9aa0a0;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 .dalf-val{position:absolute;left:0;bottom:8px;font-size:18px;line-height:24px;color:#333}
 .dalf-ic{position:absolute;right:0;top:24px;width:44px;height:44px;border-radius:22px;border:0;background:none;color:#535353;display:grid;place-items:center;cursor:pointer;padding:0}
 .dalf-hint{font-size:16px;font-style:italic;line-height:24px;color:#535353;margin-top:4px}
-.livef-hit{display:block;width:226px;height:40px;padding:0 0 6px;border:0;border-bottom:2px solid #8fb2ac;background:none;text-align:left;cursor:pointer;border-radius:0;font-size:19px;color:#333}
+.livef-hit{display:block;flex:0 1 226px;min-width:0;width:226px;height:40px;padding:0 0 6px;border:0;border-bottom:2px solid #8fb2ac;background:none;text-align:left;cursor:pointer;border-radius:0;font-size:19px;color:#333}
 .livef-val{display:block;line-height:26px;padding-top:6px}
 .dalf.flash .dalf-hit,.livef.flash .livef-hit{animation:flash2 1.2s ease}
 @keyframes flash2{0%{background:#cfe8e8}100%{background:transparent}}
@@ -262,6 +262,7 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 
 /* F: DAL V4 bottom sheet header (show only, no typing) */
 .t-sheet .top h2{font-size:16px;font-weight:600}
+.t-sheet .sheet{height:auto;max-height:calc(100% - 40px)}   /* F: sheet only as tall as its content */
 .t-sheet .xbtn{width:40px;height:40px}
 .t-sheet .foot{padding:16px;gap:8px}
 .cta.ghost{background:#fff;color:var(--cta);border:1px solid var(--cta)}
@@ -329,6 +330,40 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 .fbtn.ok{color:#198451;font-weight:600}
 .fbtn:hover{background:#eef6f1}
 
+
+/* ===== C: live docked calendar (third-party, DAL V4 Refactor tokens: node 3614-1693) ===== */
+.livef{position:relative}
+.cdp{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:312px;background:#fff;border:1px solid #e9e9e9;box-shadow:0 4px 20px rgba(49,68,91,.18);font-family:"Open Sans",sans-serif;color:#333}
+.cdp-bar{display:flex;background:#008486;position:relative}
+.cdp-dd{flex:1;display:flex;justify-content:space-between;align-items:center;height:40px;border:0;background:transparent;color:#fff;font-size:18px;line-height:24px;padding:0 12px 0 16px;cursor:pointer}
+.cdp-dd + .cdp-dd{border-left:1px solid rgba(255,255,255,.45)}
+.cdp-dd[aria-expanded="true"]{background:#066669}
+.cdp-list{position:absolute;top:40px;width:156px;max-height:312px;overflow-y:auto;background:#fff;border:1px solid #e9e9e9;box-shadow:0 4px 12px rgba(49,68,91,.18);z-index:2;overscroll-behavior:contain}
+.cdp-list.m{left:0}.cdp-list.y{right:0}
+.cdp-li{display:block;width:100%;height:40px;text-align:left;border:0;background:#fff;padding:0 16px;font-size:18px;line-height:24px;color:#333;cursor:pointer}
+.cdp-li:hover,.cdp-li[aria-selected="true"]{background:#e0f2f1}
+.cdp-li[disabled]{color:#a3a3a3;cursor:default;background:#fff}
+.cdp-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0}
+.cdp-nav span{font-size:16px;font-weight:600;line-height:24px}
+.cdp-arr{width:32px;height:32px;border:0;border-radius:9999px;background:none;display:grid;place-items:center;cursor:pointer;color:#333;padding:0}
+.cdp-arr:hover{background:#e9e9e9}
+.cdp-arr.off{visibility:hidden}
+.cdp-wk,.cdp-grid{display:grid;grid-template-columns:repeat(7,40px);padding:0 16px}
+.cdp-wk{padding-top:8px}
+.cdp-wk span{text-align:center;font-size:18px;font-weight:600;line-height:40px}
+.cdp-d{height:40px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:#333}
+.cdp-d i{font-style:normal;width:40px;height:40px;border-radius:9999px;display:grid;place-items:center;font-size:16px;line-height:24px;position:relative}
+.cdp-d:hover i{background:#e0f2f1}
+.cdp-d.today i::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#066669}
+.cdp-d.sel i,.cdp-d.sel:hover i{background:#066669;color:#fff;font-weight:600}
+.cdp-d.sel.today i::after{background:#fff}
+.cdp-d[disabled]{cursor:default}.cdp-d[disabled] i{color:#a3a3a3;background:none!important}
+.cdp-blank{height:40px}
+.cdp-foot{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px 12px}
+.cdp-btn{border:0;background:transparent;text-transform:uppercase;font-size:16px;line-height:24px;padding:8px 10px;border-radius:4px;cursor:pointer;color:#535353;min-height:40px}
+.cdp-btn.ok{color:#198451}
+.cdp-btn:hover{background:#eef6f1}
+
 /* simulated iOS number pad (desktop preview only) */
 .kb{position:absolute;left:0;right:0;bottom:0;z-index:40;background:#d1d3d9;padding:0 6px 30px;transform:translateY(100%);transition:transform .2s ease;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;user-select:none}
 .kb.show{transform:none}
@@ -345,8 +380,10 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 /* ===== Small screens: phone fills the screen for testing on a real device ===== */
 .fab{display:none}
 body.small .stage{padding:0}
-body.small .dw{width:100vw;transform:none!important;height:auto!important}
-body.small .phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+body.small .dw{transform:none!important;height:auto!important}
+html:has(body.small),body.small{overflow:hidden}
+body.small .dw{width:100%}
+body.small .phone{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}
 body.small .sb{display:none}
 body.small .scroll,body.small .layer{top:0}
 body.small .ctrl{display:none;position:fixed;inset:0;z-index:200;justify-content:flex-start;padding:56px 16px 16px;overflow:auto}
@@ -559,7 +596,7 @@ function pageHTML(){
     <div class="q-main"><h1 class="q-h" tabindex="-1">${pg.title}</h1><p class="q-q">${pg.q}</p>${fields}
     <div class="q-act"><button type="button" class="q-back" data-act="back" ${S.page ? '' : 'disabled'}>BACK</button><button type="button" class="q-next" data-act="next">SAVE AND CONTINUE</button></div></div></div>`;
 }
-function renderPage(){ closeAny(false); $('#scroll').innerHTML = pageHTML(); $('#scroll').scrollTop = 0; }
+function renderPage(){ closeCD(); closeAny(false); $('#scroll').innerHTML = pageHTML(); $('#scroll').scrollTop = 0; }
 function updateFields(flashIds = []){
   PAGES[S.page].fields.forEach(id => {
     let el = $(`#scroll [data-field="${id}"]`); if (!el) return;
@@ -1225,8 +1262,75 @@ function fClick(a, v){
   }
 }
 
+
+/* ================= C: live docked calendar (opens under the field; OK saves, Cancel or tap outside closes) ================= */
+function cLimits(id){ return id === 'dob' ? {mn:null, mx:TODAY} : {mn:null, mx:null}; }   // live: no future dates for date of birth
+function openCD(id){
+  if (S.P && S.P.kind === 'cd' && S.P.id === id){ closeCD(); return; }
+  closeCD();
+  const v = S.values[id], lim = cLimits(id), base = v || (lim.mx && lim.mx < TODAY ? lim.mx : TODAY);
+  S.P = {kind:'cd', id, sel:v, vy:base.getFullYear(), vm:base.getMonth(), dd:null};
+  renderCD(true);
+}
+function closeCD(returnFocus){
+  if (!S.P || S.P.kind !== 'cd') return;
+  const id = S.P.id; S.P = null;
+  document.querySelectorAll('#scroll .cdp').forEach(e => e.remove());
+  if (returnFocus){ const b = $(`#scroll [data-field="${id}"] .livef-hit`); b && b.focus({preventScroll:true}); }
+}
+function renderCD(first){
+  const P = S.P, lim = cLimits(P.id);
+  document.querySelectorAll('#scroll .cdp').forEach(e => e.remove());
+  const dd = kind => `<button type="button" class="cdp-dd" data-act="cdd" data-v="${kind}" aria-expanded="${P.dd === kind}" aria-label="${kind === 'year' ? 'Year' : 'Month'}: ${kind === 'year' ? P.vy : MONTHS[P.vm]}">${kind === 'year' ? P.vy : MON3[P.vm]}${P.dd === kind ? ICON.up : ICON.drop}</button>`;
+  let list = '';
+  if (P.dd === 'month') list = `<div class="cdp-list m" role="listbox" aria-label="Choose month">${MON3.map((m,i) => `<button type="button" class="cdp-li" role="option" aria-selected="${i === P.vm}" data-act="cpm" data-v="${i}" ${monthOff(P.vy, i, lim) ? 'disabled' : ''}>${m}</button>`).join('')}</div>`;
+  if (P.dd === 'year'){ const hi = lim.mx ? lim.mx.getFullYear() : 2100, ys = []; for (let y = 1900; y <= hi; y++) ys.push(y);
+    list = `<div class="cdp-list y" id="cylist" role="listbox" aria-label="Choose year">${ys.map(y => `<button type="button" class="cdp-li" role="option" aria-selected="${y === P.vy}" data-act="cpy" data-v="${y}">${y}</button>`).join('')}</div>`; }
+  const first1 = new Date(P.vy, P.vm, 1).getDay(), n = dim(P.vy, P.vm);
+  let cells = '';
+  for (let i = 0; i < first1; i++) cells += '<span class="cdp-blank"></span>';
+  for (let d = 1; d <= n; d++){
+    const dt = new Date(P.vy, P.vm, d), off = (lim.mn && dt < lim.mn) || (lim.mx && dt > lim.mx);
+    cells += `<button type="button" class="cdp-d ${same(dt,TODAY)?'today':''} ${same(dt,P.sel)?'sel':''}" data-act="cday2" data-v="${iso(dt)}" aria-label="${WDL[dt.getDay()]}, ${fmtFull(dt)}${same(dt,TODAY)?', today':''}${off?', not available':''}" aria-pressed="${same(dt,P.sel)}" ${off?'disabled':''}><i>${d}</i></button>`;
+  }
+  const prevOff = lim.mn && new Date(P.vy, P.vm, 0) < lim.mn, nextOff = lim.mx && new Date(P.vy, P.vm + 1, 1) > lim.mx;
+  const html = `<div class="cdp" role="dialog" aria-label="Choose ${F[P.id].label.toLowerCase()}">
+    <div class="cdp-bar">${dd('month')}${dd('year')}${list}</div>
+    <div class="cdp-nav"><button type="button" class="cdp-arr ${prevOff ? 'off' : ''}" data-act="cnav2" data-v="-1" aria-label="Previous month">${ICON.l}</button><span aria-live="polite">${MON3[P.vm]}</span><button type="button" class="cdp-arr ${nextOff ? 'off' : ''}" data-act="cnav2" data-v="1" aria-label="Next month">${ICON.r}</button></div>
+    <div class="cdp-wk" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="cdp-grid" role="group" aria-label="${MONTHS[P.vm]} ${P.vy}">${cells}</div>
+    <div class="cdp-foot"><button type="button" class="cdp-btn" data-act="ccancel">Cancel</button><button type="button" class="cdp-btn ok" data-act="cok">OK</button></div></div>`;
+  $(`#scroll [data-field="${P.id}"] .lf-row`).insertAdjacentHTML('afterend', html);
+  { // keep the calendar inside the screen on narrow phones
+    const pop = $('#scroll .cdp'), sc = $('#scroll'), k = pop.getBoundingClientRect().width / pop.offsetWidth || 1;
+    const over = (pop.getBoundingClientRect().right - (sc.getBoundingClientRect().left + sc.clientWidth * k)) / k + 8;
+    if (over > 0) pop.style.left = (-over) + 'px';
+  }
+  const yl = $('#cylist'); if (yl){ const t = yl.querySelector('[aria-selected="true"]'); if (t) yl.scrollTop = t.offsetTop - yl.clientHeight / 2 + t.offsetHeight / 2; }
+  if (first) requestAnimationFrame(() => { const pop = $('#scroll .cdp'), sc = $('#scroll'); if (!pop) return;
+    const k = pop.getBoundingClientRect().height / pop.offsetHeight || 1, rr = pop.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    if (rr.bottom > sr.bottom) sc.scrollTop += (rr.bottom - sr.bottom) / k + 12; });
+}
+function cdClick(a, v){
+  const P = S.P;
+  switch (a){
+    case 'cdd': P.dd = P.dd === v ? null : v; renderCD(); break;
+    case 'cpm': P.vm = +v; P.dd = null; renderCD(); break;
+    case 'cpy': { P.vy = +v; const lim = cLimits(P.id); if (lim.mx && new Date(P.vy, P.vm, 1) > lim.mx) P.vm = lim.mx.getMonth(); P.dd = null; renderCD(); break; }
+    case 'cnav2': { const d = new Date(P.vy, P.vm + (+v), 1); P.vy = d.getFullYear(); P.vm = d.getMonth(); P.dd = null; renderCD(); break; }
+    case 'cday2': P.sel = fromIso(v); P.dd = null; renderCD(); break;
+    case 'ccancel': closeCD(true); break;
+    case 'cok': {
+      const id = P.id, d = P.sel; closeCD();
+      S.values[id] = d; const ids = [id];
+      if (F[id].term && d){ S.values[F[id].pair] = addYears(d, F[id].term); ids.push(F[id].pair); }
+      updateFields(ids); announce(d ? `${F[id].label} saved: ${fmtFull(d)}` : `${F[id].label} cleared`);
+      const b = $(`#scroll [data-field="${id}"] .livef-hit`); b && b.focus({preventScroll:true}); break; }
+  }
+}
+
 /* ---------- Open / close ---------- */
-function openPicker(id){ if (S.opt === 'c') openC(id); else openNF(id); }
+function openPicker(id){ if (S.opt === 'c') openCD(id); else openNF(id); }
 function closeAny(returnFocus){
   const P = S.P; S.P = null;
   layer().innerHTML = ''; hideKb();
@@ -1238,15 +1342,16 @@ function closeAny(returnFocus){
 document.addEventListener('click', e => {
   // F: a tap outside the docked calendar closes it without saving
   if (S.P && S.P.kind === 'f' && !e.target.closest('.fpop') && !e.target.closest('[data-act="fopen"]')) closeF();
+  if (S.P && S.P.kind === 'cd' && !e.target.closest('.cdp') && !e.target.closest('[data-act="open"]')) closeCD();
   const t = e.target.closest('[data-act]');
   if (!t || !$('#phone').contains(t)) return;
   const a = t.dataset.act, v = t.dataset.v;
-  if (a === 'open'){ t.blur(); openPicker(t.dataset.f); return; }
+  if (a === 'open'){ if (S.opt !== 'c') t.blur(); openPicker(t.dataset.f); return; }
   if (a === 'fopen'){ openF(t.dataset.f); return; }
   if (a === 'back'){ if (S.page > 0) goPage(S.page - 1); return; }
   if (a === 'next'){ if (S.page < PAGES.length - 1) goPage(S.page + 1); else toast('All done – go back to the study'); return; }
   if (!S.P) return;
-  if (S.P.kind === 'c') cClick(a, v); else if (S.P.kind === 'f') fClick(a, v); else nfClick(a, v);
+  if (S.P.kind === 'c') cClick(a, v); else if (S.P.kind === 'cd') cdClick(a, v); else if (S.P.kind === 'f') fClick(a, v); else nfClick(a, v);
 });
 document.addEventListener('input', onInput);
 document.addEventListener('focusin', onFocusIn);
@@ -1255,6 +1360,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.fi){ e.preventDefault(); e.target.blur(); return; }
   if (!S.P) return;
   if (S.P.kind === 'f'){ if (e.key === 'Escape'){ e.preventDefault(); closeF(true); } return; }
+  if (S.P.kind === 'cd'){ if (e.key === 'Escape'){ e.preventDefault(); closeCD(true); } return; }
   if (e.key === 'Escape'){ e.preventDefault(); closeAny(true); return; }
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ti){ e.preventDefault(); e.target.blur(); return; }
   if (S.P.kind === 'nf' && e.target.classList.contains('day')){

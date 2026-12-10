@@ -26,7 +26,7 @@ html,body{margin:0;height:100%}
 body{font-family:"Open Sans",system-ui,sans-serif;background:#eef0f3;color:#1f2330;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr-only{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== Prototype controls (outside the phone) ===== */
 .ctrl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #d9dce3;padding:10px 16px;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -68,14 +68,14 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 .q-q{font-size:19px;margin:0 0 22px;line-height:1.35}
 .q-card{border:1px solid #d6d6d6}
 .q-card-h{background:#f8f8f8;padding:20px 22px;font-size:17px}
-.q-card-b{padding:34px 22px 28px;display:grid;gap:34px}
+.q-card-b{padding:34px 22px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
 .q-card-f{background:#f8f8f8;border-top:1px solid #d6d6d6;padding:16px 20px;color:#7cb08c;font-size:20px}
-.tf input{width:92%;border:0;border-bottom:1px solid #333;font-size:19px;padding:6px 0;outline:none;background:transparent;border-radius:0}
+.tf input{width:100%;max-width:304px;border:0;border-bottom:1px solid #333;font-size:19px;padding:6px 0;outline:none;background:transparent;border-radius:0}
 .tf input::placeholder{color:#9a9a9a}
 .tf small{display:block;font-style:italic;color:#777;font-size:15px;margin-top:10px}
-.q-fields{display:grid;gap:30px}
+.q-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
 .lf-lab{font-size:15px;font-weight:600;color:#8fa9a6;margin-bottom:6px}
-.lf-row{display:flex;align-items:center;gap:24px}
+.lf-row{display:flex;align-items:center;gap:16px}
 .lf-box{width:236px;height:54px;background:#ebebeb;border:0;border-bottom:2px solid #8fb2ac;font-size:19px;color:#333;cursor:pointer;text-align:center;border-radius:0;padding:0}
 .lf-box.empty{color:#8a8a8a}
 .lf-ic{width:44px;height:44px;border:0;background:transparent;color:#9aa0a0;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 .dalf-val{position:absolute;left:0;bottom:8px;font-size:18px;line-height:24px;color:#333}
 .dalf-ic{position:absolute;right:0;top:24px;width:44px;height:44px;border-radius:22px;border:0;background:none;color:#535353;display:grid;place-items:center;cursor:pointer;padding:0}
 .dalf-hint{font-size:16px;font-style:italic;line-height:24px;color:#535353;margin-top:4px}
-.livef-hit{display:block;width:226px;height:40px;padding:0 0 6px;border:0;border-bottom:2px solid #8fb2ac;background:none;text-align:left;cursor:pointer;border-radius:0;font-size:19px;color:#333}
+.livef-hit{display:block;flex:0 1 226px;min-width:0;width:226px;height:40px;padding:0 0 6px;border:0;border-bottom:2px solid #8fb2ac;background:none;text-align:left;cursor:pointer;border-radius:0;font-size:19px;color:#333}
 .livef-val{display:block;line-height:26px;padding-top:6px}
 .dalf.flash .dalf-hit,.livef.flash .livef-hit{animation:flash2 1.2s ease}
 @keyframes flash2{0%{background:#cfe8e8}100%{background:transparent}}
@@ -262,6 +262,7 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 
 /* F: DAL V4 bottom sheet header (show only, no typing) */
 .t-sheet .top h2{font-size:16px;font-weight:600}
+.t-sheet .sheet{height:auto;max-height:calc(100% - 40px)}   /* F: sheet only as tall as its content */
 .t-sheet .xbtn{width:40px;height:40px}
 .t-sheet .foot{padding:16px;gap:8px}
 .cta.ghost{background:#fff;color:var(--cta);border:1px solid var(--cta)}
@@ -379,8 +380,10 @@ button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus)}
 /* ===== Small screens: phone fills the screen for testing on a real device ===== */
 .fab{display:none}
 body.small .stage{padding:0}
-body.small .dw{width:100vw;transform:none!important;height:auto!important}
-body.small .phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+body.small .dw{transform:none!important;height:auto!important}
+html:has(body.small),body.small{overflow:hidden}
+body.small .dw{width:100%}
+body.small .phone{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}
 body.small .sb{display:none}
 body.small .scroll,body.small .layer{top:0}
 body.small .ctrl{display:none;position:fixed;inset:0;z-index:200;justify-content:flex-start;padding:56px 16px 16px;overflow:auto}
@@ -1298,6 +1301,11 @@ function renderCD(first){
     <div class="cdp-grid" role="group" aria-label="${MONTHS[P.vm]} ${P.vy}">${cells}</div>
     <div class="cdp-foot"><button type="button" class="cdp-btn" data-act="ccancel">Cancel</button><button type="button" class="cdp-btn ok" data-act="cok">OK</button></div></div>`;
   $(`#scroll [data-field="${P.id}"] .lf-row`).insertAdjacentHTML('afterend', html);
+  { // keep the calendar inside the screen on narrow phones
+    const pop = $('#scroll .cdp'), sc = $('#scroll'), k = pop.getBoundingClientRect().width / pop.offsetWidth || 1;
+    const over = (pop.getBoundingClientRect().right - (sc.getBoundingClientRect().left + sc.clientWidth * k)) / k + 8;
+    if (over > 0) pop.style.left = (-over) + 'px';
+  }
   const yl = $('#cylist'); if (yl){ const t = yl.querySelector('[aria-selected="true"]'); if (t) yl.scrollTop = t.offsetTop - yl.clientHeight / 2 + t.offsetHeight / 2; }
   if (first) requestAnimationFrame(() => { const pop = $('#scroll .cdp'), sc = $('#scroll'); if (!pop) return;
     const k = pop.getBoundingClientRect().height / pop.offsetHeight || 1, rr = pop.getBoundingClientRect(), sr = sc.getBoundingClientRect();
