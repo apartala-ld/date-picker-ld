@@ -1349,7 +1349,7 @@ document.addEventListener('click', e => {
   if (a === 'open'){ if (S.opt !== 'c') t.blur(); openPicker(t.dataset.f); return; }
   if (a === 'fopen'){ openF(t.dataset.f); return; }
   if (a === 'back'){ if (S.page > 0) goPage(S.page - 1); return; }
-  if (a === 'next'){ if (S.page < PAGES.length - 1) goPage(S.page + 1); else toast('All done – go back to the study by clicking “I’m done”'); return; }
+  if (a === 'next'){ if (S.page < PAGES.length - 1) goPage(S.page + 1); else toast('If you’ve finished the task, tap “I’m done” to go back to the study.'); return; }
   if (!S.P) return;
   if (S.P.kind === 'c') cClick(a, v); else if (S.P.kind === 'cd') cdClick(a, v); else if (S.P.kind === 'f') fClick(a, v); else nfClick(a, v);
 });
