@@ -866,7 +866,7 @@ function renderBody(opt = {}){
     let cal;
     if (S.nav === 'scroll'){
       const b = winBounds(lim);
-      if (!opt.keep || !P.win){ const A = Math.min(b.hi, Math.max(b.lo, P.vy*12 + P.vm)); P.win = {s: Math.max(b.lo, A - 6), e: Math.min(b.hi, A + 18)}; }
+      if (!opt.keep || !P.win){ const A = Math.min(b.hi, Math.max(b.lo, P.vy*12 + P.vm)); P.win = {s: Math.max(b.lo, A - 24), e: Math.min(b.hi, A + 24)}; }
       cal = `<div class="mlist" id="mlist">${monthsHTML(P.win.s, P.win.e, lim, si)}</div>`;
     } else {
       cal = `<div class="grid grid1 ${P.slide ? 'slide-'+P.slide : ''}" role="group" aria-label="${MONTHS[P.vm]} ${P.vy}">${cellsHTML(P.vy, P.vm, lim, si, true)}</div><span class="grow"></span>`;
@@ -895,19 +895,27 @@ function scrollToMonth(i){
   if (sec) ml.scrollTop = sec.offsetTop;
 }
 function syncWk(){ const ml = $('#mlist'), wk = $('#wk'); if (ml && wk) wk.classList.toggle('scroll-on', ml.scrollTop > 2); }
+let listTimer = null;
 function onListScroll(){
-  const P = S.P, ml = $('#mlist'); if (!P || !ml) return;
+  if (!S.P || !$('#mlist')) return;
   syncWk();
   // month/year dropdowns do NOT follow scrolling – they show the chosen (or selected) month and year
-  // load more months near the ends
-  const lim = curLimits(), b = winBounds(lim), si = selInfo();
-  if (ml.scrollTop < 400 && P.win.s > b.lo){
-    const add = Math.min(12, P.win.s - b.lo), h0 = ml.scrollHeight, t0 = ml.scrollTop;
+  // load more months only once scrolling has stopped: changing the list during a phone's momentum scroll makes it jump
+  clearTimeout(listTimer); listTimer = setTimeout(extendList, 150);
+}
+function extendList(){
+  const P = S.P, ml = $('#mlist'); if (!P || !ml || !P.win) return;
+  const lim = curLimits(), b = winBounds(lim), si = selInfo(), edge = ml.clientHeight * 1.5;
+  if (ml.scrollTop < edge && P.win.s > b.lo){
+    // keep the month on screen exactly where it is while older months are added above it
+    const anchor = [...ml.querySelectorAll('.mon')].find(m => m.offsetTop + m.offsetHeight > ml.scrollTop) || ml.querySelector('.mon');
+    const before = anchor.offsetTop - ml.scrollTop;
+    const add = Math.min(24, P.win.s - b.lo);
     P.win.s -= add; ml.insertAdjacentHTML('afterbegin', monthsHTML(P.win.s, P.win.s + add - 1, lim, si));
-    ml.scrollTop = t0 + (ml.scrollHeight - h0);
+    ml.scrollTop = anchor.offsetTop - before;
   }
-  if (ml.scrollTop + ml.clientHeight > ml.scrollHeight - 400 && P.win.e < b.hi){
-    const add = Math.min(12, b.hi - P.win.e);
+  if (ml.scrollTop + ml.clientHeight > ml.scrollHeight - edge && P.win.e < b.hi){
+    const add = Math.min(24, b.hi - P.win.e);
     ml.insertAdjacentHTML('beforeend', monthsHTML(P.win.e + 1, P.win.e + add, lim, si)); P.win.e += add;
   }
 }
